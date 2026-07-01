@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Web開発 テスト対策</title>
+<style>
+:root{
+  --bg:#0f172a; --card:#1e293b; --card2:#334155;
+  --accent:#38bdf8; --accent2:#22c55e; --wrong:#ef4444; --gold:#fbbf24;
+  --text:#e2e8f0; --muted:#94a3b8; --line:#475569;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+body{
+  margin:0; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.7; font-size:16px;
+}
+header{
+  position:sticky; top:0; z-index:10;
+  background:rgba(15,23,42,.95); backdrop-filter:blur(6px);
+  padding:14px 16px; border-bottom:1px solid var(--line);
+  display:flex; align-items:center; gap:10px;
+}
+header h1{font-size:17px; margin:0; flex:1;}
+.backbtn{
+  background:var(--card2); color:var(--text); border:none;
+  padding:8px 12px; border-radius:8px; font-size:14px; cursor:pointer;
+}
+main{padding:16px; max-width:720px; margin:0 auto;}
+.hidden{display:none;}
+.hero{text-align:center; padding:20px 10px 10px;}
+.hero h2{font-size:22px; margin:6px 0;}
+.hero p{color:var(--muted); font-size:14px; margin:4px 0 20px;}
+.menu-btn{
+  display:block; width:100%; text-align:left;
+  background:var(--card); border:1px solid var(--line); color:var(--text);
+  padding:20px 18px; border-radius:14px; margin-bottom:14px;
+  font-size:18px; font-weight:bold; cursor:pointer; transition:transform .1s;
+}
+.menu-btn:active{transform:scale(.98);}
+.menu-btn .sub{display:block; font-size:13px; color:var(--muted); font-weight:normal; margin-top:4px;}
+.menu-btn .em{color:var(--accent);}
+.menu-btn.review .em{color:var(--gold);}
+.menu-btn:disabled{opacity:.5;}
+.cat-btn{
+  display:block; width:100%; text-align:left;
+  background:var(--card); border:1px solid var(--line); color:var(--text);
+  padding:16px; border-radius:12px; margin-bottom:12px; font-size:16px; cursor:pointer;
+}
+.cat-btn .cnt{float:right; color:var(--accent); font-size:14px;}
+.cat-btn.review{border-color:var(--gold);}
+.cat-btn.review .cnt{color:var(--gold);}
+.cat-btn:disabled{opacity:.45;}
+.progress{font-size:13px; color:var(--muted); margin-bottom:8px; display:flex; justify-content:space-between;}
+.bar{height:6px; background:var(--card2); border-radius:3px; overflow:hidden; margin-bottom:16px;}
+.bar>div{height:100%; background:var(--accent); width:0; transition:width .3s;}
+.qcard{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px;}
+.qnum{font-size:12px; color:var(--accent); font-weight:bold;}
+.qtext{font-size:17px; margin:10px 0 18px; font-weight:600;}
+.opt{
+  display:block; width:100%; text-align:left; margin-bottom:10px;
+  background:var(--card2); border:2px solid transparent; color:var(--text);
+  padding:14px 16px; border-radius:10px; font-size:15px; cursor:pointer; transition:.15s;
+}
+.opt:active{background:#3e4d63;}
+.opt.correct{border-color:var(--accent2); background:rgba(34,197,94,.15);}
+.opt.wrong{border-color:var(--wrong); background:rgba(239,68,68,.15);}
+.opt.disabled{pointer-events:none; opacity:.85;}
+.explain{
+  margin-top:14px; padding:14px; border-radius:10px;
+  background:rgba(56,189,248,.1); border-left:3px solid var(--accent);
+  font-size:14px; color:#cbd5e1; display:none;
+}
+.explain.show{display:block;}
+.nav{display:flex; gap:10px; margin-top:18px;}
+.nav button{
+  flex:1; padding:14px; border:none; border-radius:10px; font-size:15px;
+  background:var(--accent); color:#062033; font-weight:bold; cursor:pointer;
+}
+.nav button.ghost{background:var(--card2); color:var(--text);}
+.nav button:disabled{opacity:.4;}
+.result{text-align:center; background:var(--card); border-radius:14px; padding:30px 20px;}
+.score{font-size:44px; font-weight:bold; color:var(--accent);}
+.result p{color:var(--muted);}
+.result .note{font-size:13px; margin-top:12px;}
+.search{
+  width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--line);
+  background:var(--card); color:var(--text); font-size:15px; margin-bottom:8px;
+}
+.filterbar{display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;}
+.fbtn{
+  background:var(--card2); color:var(--muted); border:1px solid var(--line);
+  padding:6px 12px; border-radius:20px; font-size:13px; cursor:pointer;
+}
+.fbtn.active{background:var(--accent); color:#062033; border-color:var(--accent); font-weight:bold;}
+.term{
+  background:var(--card); border:1px solid var(--line); border-radius:12px;
+  padding:14px 16px; margin-bottom:10px;
+}
+.term dt{font-weight:bold; color:var(--accent); font-size:16px; margin-bottom:4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.term dd{margin:0; font-size:14px; color:#cbd5e1;}
+.pri{font-size:11px; padding:2px 8px; border-radius:6px; font-weight:bold; white-space:nowrap;}
+.pri.p3{background:rgba(251,191,36,.2); color:var(--gold); border:1px solid var(--gold);}
+.pri.p2{background:rgba(56,189,248,.15); color:var(--accent); border:1px solid var(--accent);}
+.pri.p1{background:var(--card2); color:var(--muted); border:1px solid var(--line);}
+.section-h{
+  font-size:14px; color:var(--muted); margin:20px 0 8px; padding-bottom:4px;
+  border-bottom:1px solid var(--line); font-weight:bold;
+}
+.legend{font-size:12px; color:var(--muted); margin-bottom:14px; line-height:1.9;}
+.wcard{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px;}
+.wq{font-size:17px; font-weight:600; margin:8px 0 14px;}
+.wtag{display:inline-block; font-size:11px; padding:2px 8px; border-radius:6px; background:var(--card2); color:var(--muted); margin-bottom:8px;}
+.wans-area{width:100%; min-height:90px; padding:12px; border-radius:10px; border:1px solid var(--line); background:#0b1220; color:var(--text); font-size:15px; font-family:inherit; resize:vertical;}
+.model{
+  margin-top:14px; padding:14px; border-radius:10px;
+  background:rgba(34,197,94,.1); border-left:3px solid var(--accent2);
+  font-size:14px; color:#d1fae5; display:none;
+}
+.model.show{display:block;}
+.model .kw{color:var(--gold); font-weight:bold;}
+.showbtn{
+  width:100%; padding:12px; border:none; border-radius:10px; margin-top:12px;
+  background:var(--card2); color:var(--text); font-size:14px; cursor:pointer;
+}
+footer{text-align:center; color:var(--muted); font-size:12px; padding:20px;}
+code{background:#0b1220; padding:2px 6px; border-radius:5px; font-size:13px; color:#7dd3fc;}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="backbtn hidden" id="backBtn" onclick="goBack()">← 戻る</button>
+  <h1 id="pageTitle">Web開発 テスト対策</h1>
+</header>
+
+<main>
+
+<!-- TOP -->
+<section id="topPage">
+  <div class="hero">
+    <h2>Webアプリ開発 対策</h2>
+    <p>HTML / CSS / JavaScript<br>スマホで解けるテスト対策問題集</p>
+  </div>
+  <button class="menu-btn" onclick="showQuizMenu()">
+    📝 4択問題演習
+    <span class="sub">分野別（<span class="em">全150問</span>／毎回ランダム出題）</span>
+  </button>
+  <button class="menu-btn review" id="topReviewBtn" onclick="startReview()">
+    🔁 間違えた問題を復習
+    <span class="sub">間違えた問題だけ再挑戦（<span class="em" id="wrongCount">0問</span>）</span>
+  </button>
+  <button class="menu-btn" onclick="showWritten()">
+    ✍️ 記述式問題
+    <span class="sub">仕組みの説明・用語記述（<span class="em">全20問</span>）</span>
+  </button>
+  <button class="menu-btn" onclick="showGlossary()">
+    📖 重要単語集
+    <span class="sub">優先度つき・検索対応</span>
+  </button>
+</section>
+
+<!-- カテゴリ選択 -->
+<section id="quizMenuPage" class="hidden">
+  <button class="cat-btn" onclick="startQuiz('all')">全問チャレンジ<span class="cnt" id="c-all"></span></button>
+  <button class="cat-btn" onclick="startQuiz('html')">HTML 基礎・タグ<span class="cnt" id="c-html"></span></button>
+  <button class="cat-btn" onclick="startQuiz('css')">CSS 装飾・レイアウト<span class="cnt" id="c-css"></span></button>
+  <button class="cat-btn" onclick="startQuiz('web')">Web/通信の仕組み<span class="cnt" id="c-web"></span></button>
+  <button class="cat-btn" onclick="startQuiz('js')">JavaScript 文法<span class="cnt" id="c-js"></span></button>
+  <button class="cat-btn" onclick="startQuiz('dom')">DOM / Form / jQuery<span class="cnt" id="c-dom"></span></button>
+  <button class="cat-btn review" id="menuReviewBtn" onclick="startReview()">🔁 間違えた問題だけ<span class="cnt" id="c-review"></span></button>
+  <p style="color:var(--muted);font-size:13px;text-align:center;">※出題順・選択肢の並びは毎回ランダムです</p>
+</section>
+
+<!-- クイズ -->
+<section id="quizPage" class="hidden">
+  <div class="progress"><span id="progLabel"></span><span id="scoreLabel"></span></div>
+  <div class="bar"><div id="barFill"></div></div>
+  <div class="qcard">
+    <div class="qnum" id="qnum"></div>
+    <div class="qtext" id="qtext"></div>
+    <div id="opts"></div>
+    <div class="explain" id="explain"></div>
+  </div>
+  <div class="nav">
+    <button class="ghost" id="skipBtn" onclick="nextQ()">スキップ</button>
+    <button id="nextBtn" onclick="nextQ()" disabled>次へ →</button>
+  </div>
+</section>
+
+<!-- 結果 -->
+<section id="resultPage" class="hidden">
+  <div class="result">
+    <div class="score" id="finalScore"></div>
+    <p id="resultMsg"></p>
+    <p class="note" id="resultNote"></p>
+    <div class="nav">
+      <button class="ghost" onclick="goTop()">TOPへ</button>
+      <button onclick="retry()">もう一度</button>
+    </div>
+  </div>
+</section>
+
+<!-- 記述式 -->
+<section id="writtenPage" class="hidden">
+  <div class="progress"><span id="wProg"></span></div>
+  <div class="bar"><div id="wBar"></div></div>
+  <div class="wcard">
+    <span class="wtag" id="wTag"></span>
+    <div class="wq" id="wQuestion"></div>
+    <textarea class="wans-area" id="wInput" placeholder="ここに自分の言葉で書いてみよう（採点はされません）"></textarea>
+    <button class="showbtn" onclick="toggleModel()">模範解答を表示 ▼</button>
+    <div class="model" id="wModel"></div>
+  </div>
+  <div class="nav">
+    <button class="ghost" id="wPrev" onclick="wPrevQ()">← 前へ</button>
+    <button id="wNext" onclick="wNextQ()">次へ →</button>
+  </div>
+</section>
+
+<!-- 単語集 -->
+<section id="glossaryPage" class="hidden">
+  <input class="search" id="searchBox" placeholder="🔍 単語を検索..." oninput="renderGlossary()" />
+  <div class="filterbar">
+    <button class="fbtn active" data-f="all" onclick="setFilter('all')">すべて</button>
+    <button class="fbtn" data-f="3" onclick="setFilter('3')">★最重要</button>
+    <button class="fbtn" data-f="2" onclick="setFilter('2')">★重要</button>
+  </div>
+  <div class="legend">
+    <span class="pri p3">★最重要</span> 出やすい / <span class="pri p2">★重要</span> 押さえたい / <span class="pri p1">基本</span> 一般
+  </div>
+  <div id="glossaryList"></div>
+</section>
+
+</main>
+<footer>Web開発 テスト対策 / 授業メモより作成</footer>
+
+<script>
+/* ================= 4択 問題データ ================= */
+const questions = [
+/* ---------- Web ---------- */
+{cat:'web',q:'ブラウザとWebサーバ間の通信規約（プロトコル）は？',o:['SQL','HTTP','FTP','SMTP'],a:1,e:'HTTP（HyperText Transfer Protocol）。WebサーバとDBサーバ間はSQL。'},
+{cat:'web',q:'WebサーバとDBサーバ間で使われる問い合わせ言語は？',o:['HTML','HTTP','SQL','CSS'],a:2,e:'データベースへの問い合わせはSQL。'},
+{cat:'web',q:'WWWの意味は？',o:['世界中に張り巡らされたコンピュータの通信網','日本国内限定の通信','1台のPC内の仕組み','電話回線'],a:0,e:'World Wide Web＝世界中に張り巡らされたコンピュータの通信網。'},
+{cat:'web',q:'URLの正式名称は？',o:['Uniform Resource Locator','Universal Reference Link','Unified Resource Line','Unique Root Locator'],a:0,e:'URL＝Uniform Resource Locator。'},
+{cat:'web',q:'ブラウザがWebサーバへ送るものを何という？',o:['レスポンス','リクエスト','レンダリング','マークアップ'],a:1,e:'ブラウザ→サーバがリクエスト、サーバ→ブラウザがレスポンス。'},
+{cat:'web',q:'サーバがブラウザに返すHTMLデータを何という？',o:['リクエスト','レスポンス','クエリ','パケット'],a:1,e:'サーバがデータを探して返すのがレスポンス。'},
+{cat:'web',q:'受け取ったHTMLを画面に表示することを何という？',o:['コンパイル','レンダリング','マークアップ','エンコード'],a:1,e:'レンダリング＝画面に表示すること。'},
+{cat:'web',q:'リンクを埋め込めるドキュメント形式を何という？',o:['プレーンテキスト','ハイパーテキスト','バイナリ','メタテキスト'],a:1,e:'ハイパーテキスト＝URLを埋め込める形式。'},
+{cat:'web',q:'https://news.yahoo.co.jp/ の「news」は？',o:['ドメイン名','ホスト名','トップレベルドメイン','パス'],a:1,e:'ホスト名（ホストコンピュータの略）。'},
+{cat:'web',q:'インターネットにおける「住所」に相当するのは？',o:['ホスト名','ドメイン名','ポート番号','IP'],a:1,e:'ドメイン名＝住所に相当。重複不可で早い者勝ち。'},
+{cat:'web',q:'ホスト名＋ドメイン名で表される完全な名前は？',o:['URL','FQDN','DNS','CNAME'],a:1,e:'FQDN＝Fully Qualified Domain Name（サーバ名）。'},
+{cat:'web',q:'yahoo.co.jp の「jp」は何レベルドメイン？',o:['トップレベルドメイン','セカンドレベルドメイン','サードレベルドメイン','ホスト名'],a:0,e:'右端がトップレベルドメイン。その前がセカンドレベル。'},
+{cat:'web',q:'ドメイン名について正しいものは？',o:['複数登録できる','重複不可で早い者勝ち','数字のみ','必ず.jp'],a:1,e:'同じドメイン名は存在せず、早い者勝ち。'},
+{cat:'web',q:'Javaでドメイン名を推奨している用途は？',o:['クラス名','パッケージ名','変数名','メソッド名'],a:1,e:'Javaはドメイン名をパッケージ名に推奨。'},
+{cat:'web',q:'DOCTYPE宣言がない場合のブラウザのモードは？',o:['標準モード','互換モード','高速モード','安全モード'],a:1,e:'互換モードで解釈しCSS/JSの挙動が変わる場合がある。'},
+{cat:'web',q:'HTMLファイルの1行目に書く宣言は？',o:['<html>','<!DOCTYPE html>','<meta>','<head>'],a:1,e:'<!DOCTYPE html>。DOCTYPE（文書型）宣言。'},
+{cat:'web',q:'訓練序盤で学ぶ「Webアプリのロジック」の言語は？',o:['Java SE','Linux','SQL','HTML'],a:0,e:'①ロジック=Java SE、②運用=Linux、③データ管理=SQL。'},
+{cat:'web',q:'訓練終盤で学ぶ、通信部分・DB利用を担うのは？',o:['HTML','CSS','サーバサイドJava','JavaScript'],a:2,e:'サーバサイドJava（①+②+③+④を統合）。'},
+{cat:'web',q:'DBサーバの向こうでデータを利用する立場の例は？',o:['ブラウザ','社員','Webサーバ','DNS'],a:1,e:'ブラウザ⇔Webサーバ⇔DBサーバ⇔社員という流れ。'},
+{cat:'web',q:'互換モードでブラウザが使うのは？',o:['最新のWeb標準','過去に定めた独自ルール','JSの規約','SQLの規約'],a:1,e:'互換モードは過去に定めた独自ルールで解釈する。'},
+
+/* ---------- HTML ---------- */
+{cat:'html',q:'HTMLは何に分類される言語か？',o:['プログラミング言語','マークアップ言語','スタイルシート言語','データベース言語'],a:1,e:'HTMLはマークアップ言語。印（マーク）で構造を表現。'},
+{cat:'html',q:'HTMLの役割を「家」に例えると？',o:['壁紙や扉','柱や壁（構造）','自動ドアや家電','庭'],a:1,e:'HTML=柱や壁(構造)、CSS=内装、JS=設備。'},
+{cat:'html',q:'CSSの役割を「家」に例えると？',o:['柱や壁','壁紙や扉、窓（内装）','自動ドアや家電','土台'],a:1,e:'CSS=壁紙や扉、窓（内装＝見た目）。'},
+{cat:'html',q:'JavaScriptの役割を「家」に例えると？',o:['柱や壁','壁紙や窓','自動ドアや家電（設備）','屋根'],a:2,e:'JS=自動ドアや家電（設備＝動き・機能）。'},
+{cat:'html',q:'HTMLの主な役割は？',o:['見た目を整える','ページの骨組み・構造を作る','動き・機能を付ける','通信を行う'],a:1,e:'HTMLはページの骨組み・構造を作る。'},
+{cat:'html',q:'3言語で難易度が最も高いとされるのは？',o:['HTML','CSS','JavaScript','すべて同じ'],a:2,e:'HTML★☆☆、CSS★★☆、JavaScript★★★。'},
+{cat:'html',q:'<タグ名>コンテント</タグ名> の全体を何と呼ぶ？',o:['属性','要素（エレメント）','プロパティ','セレクタ'],a:1,e:'開始タグ＋内容＋終了タグ全体が要素。'},
+{cat:'html',q:'終了タグの特徴として正しいのは？',o:['先頭にスラッシュ/を含める','末尾に#を付ける','大文字で書く','属性が必須'],a:0,e:'終了タグは開始タグの先頭に/を付ける（例 </html>）。'},
+{cat:'html',q:'終了タグを持たない要素を何という？',o:['空要素','ブロック要素','ルート要素','疑似要素'],a:0,e:'meta,br,img等。終了タグの存在しない要素を空要素という。'},
+{cat:'html',q:'<meta charset="UTF-8"> の charset は？',o:['タグ名','属性名','属性値','セレクタ'],a:1,e:'charsetが属性名、"UTF-8"が属性値。'},
+{cat:'html',q:'HTMLで属性値を囲むのに一般的な引用符は？',o:['二重引用符 "','一重引用符 \'','バッククォート','どちらも禁止'],a:0,e:'どちらでも可だがHTMLでは一般的に二重引用符。'},
+{cat:'html',q:'head要素の内容は原則どうなる？',o:['大きく表示される','ブラウザには表示されない','最下部に出る','エラー'],a:1,e:'head要素の子要素は付加情報で原則表示されない。'},
+{cat:'html',q:'文字コードを指定するhead内の要素は？',o:['title要素','meta要素','link要素','body要素'],a:1,e:'<meta charset="UTF-8">。現在はUTF-8でほぼ問題ない。'},
+{cat:'html',q:'ブラウザのタブに表示されるhead内の要素は？',o:['meta要素','title要素','h1要素','header要素'],a:1,e:'title要素はhead内だが例外的にタブに表示される。'},
+{cat:'html',q:'html要素は大きくどの2つに分けられる？',o:['header と footer','head と body','div と span','title と meta'],a:1,e:'html要素はhead要素とbody要素の2つ。'},
+{cat:'html',q:'ブラウザに表示される内容を記述するのは？',o:['head要素','body要素','meta要素','title要素'],a:1,e:'body要素にブラウザ表示内容を記述。'},
+{cat:'html',q:'DOCTYPE宣言を除く全要素が属する親要素は？',o:['body要素','html要素','head要素','root要素'],a:1,e:'DOCTYPE以外の全要素はhtml要素の子孫（入れ子）。'},
+{cat:'html',q:'<html lang="ja"> の lang属性の主な目的は？',o:['文字色','自動翻訳のミスを避ける','SEO','暗号化'],a:1,e:'言語を指定し自動翻訳のミスを避けるため。'},
+{cat:'html',q:'1つの段落を表す要素は？',o:['br','p','div','span'],a:1,e:'p要素で1つの段落を表す。'},
+{cat:'html',q:'改行を表す空要素は？',o:['<p>','<br>','<hr>','<div>'],a:1,e:'br要素は空要素で、改行位置をマークアップ。'},
+{cat:'html',q:'複数行の余白を空けたいとき正しい方法は？',o:['brを並べる','CSSで余白を調整','spaceを連打','pを空で並べる'],a:1,e:'余白の調整はCSSの役割。brを並べるのはNG。'},
+{cat:'html',q:'意味的な区切り（区切り線）の空要素は？',o:['<br>','<hr>','<p>','<line>'],a:1,e:'hr要素。装飾目的でなく意味的な区切りに使う。'},
+{cat:'html',q:'見出しのレベルはいくつ用意されている？',o:['3段階','6段階（h1〜h6）','4段階','10段階'],a:1,e:'h1〜h6の6段階。h1が最大、h6が最小。'},
+{cat:'html',q:'見出しレベルの選び方として正しいのは？',o:['文字の大きさで選ぶ','文書の構造で選ぶ','色で選ぶ','好みで選ぶ'],a:1,e:'構造で選ぶ。装飾（大きさ）はCSS。'},
+{cat:'html',q:'見出し構成として非推奨なのは？',o:['h1→h2→h3','h1のみ','h2・h3・h4（h1がない）','h1→h2'],a:2,e:'h1がない、またはレベルが飛ぶ構成は非推奨。'},
+{cat:'html',q:'原則として各ページの最大の見出しは？',o:['h6要素','h1要素','h3要素','title要素'],a:1,e:'原則として最大の見出しはh1要素。'},
+{cat:'html',q:'リンクを表す要素は？',o:['link','a','href','nav'],a:1,e:'a要素。リンク先はhref属性で指定。'},
+{cat:'html',q:'リンク先(URL)を指定する属性は？',o:['src','href','link','url'],a:1,e:'a要素のhref属性でリンク先を指定。'},
+{cat:'html',q:'新しいタブで開くとき target 属性の値は？',o:['_new','_blank','_self','_open'],a:1,e:'target="_blank"で新しいタブで開く。'},
+{cat:'html',q:'相対パスで「1つ上の階層」を表すのは？',o:['./','../','//','\\'],a:1,e:'../が1つ上、../../が2つ上。'},
+{cat:'html',q:'絶対パスの説明として正しいのは？',o:['現在地からのパス','ルートからファイルまでのパス','1つ上のパス','ファイル名だけ'],a:1,e:'絶対はルートから、相対は現在地起点。'},
+{cat:'html',q:'ページ内リンクの飛び先に設定する属性は？',o:['name','id','class','anchor'],a:1,e:'飛び先にid属性、hrefで#id名を指定。'},
+{cat:'html',q:'ページ内リンクのhrefに書く記号は？',o:['. ','# ','/ ','@ '],a:1,e:'href="#id名" のように#を付ける。'},
+{cat:'html',q:'id属性の名前ルールとして誤っているのは？',o:['任意の文字列を割り当てる','同ページ内で重複してよい','スペース不可','識別子になる'],a:1,e:'同じページ内に同じid名を複数指定不可。'},
+{cat:'html',q:'ページ内リンクのリンク先となる要素を何と呼ぶ？',o:['ターゲット','アンカー','リンカー','ノード'],a:1,e:'リンク先となる要素をアンカーと呼ぶ。'},
+{cat:'html',q:'順序なしリストを作る要素の組は？',o:['ol+li','ul+li','dl+dt','table+tr'],a:1,e:'順序なしはul+li、順序付きはol+li。'},
+{cat:'html',q:'番号付きリストを作る要素は？',o:['ul','ol','dl','nav'],a:1,e:'ol要素。番号などで順序付けられたリスト。'},
+{cat:'html',q:'ul要素とli要素の関係は？',o:['兄弟関係','必ず親子関係','無関係','逆順'],a:1,e:'ul(親)とli(子)は必ず親子関係。'},
+{cat:'html',q:'ol要素で開始番号を指定する属性は？',o:['start','begin','from','index'],a:0,e:'start属性で開始番号を指定（例 start="4"）。'},
+{cat:'html',q:'ol要素で番号の種類を指定する属性は？',o:['kind','type','num','style'],a:1,e:'type属性。ただし装飾目的では使わない。'},
+{cat:'html',q:'説明リストを構成する要素の組は？',o:['ul・li','ol・li','dl・dt・dd','table・th・td'],a:2,e:'dl(範囲)、dt(用語)、dd(説明文)。'},
+{cat:'html',q:'説明リストで「用語」をマークアップする要素は？',o:['dl','dt','dd','dfn'],a:1,e:'dtが用語、ddが説明文、dlが範囲。'},
+{cat:'html',q:'画像を配置する要素は？',o:['<image>','<img>','<pic>','<figure>'],a:1,e:'img要素。srcで場所、altで説明を指定。'},
+{cat:'html',q:'img要素で画像の場所を指定する属性は？',o:['href','src','alt','path'],a:1,e:'src属性で画像データの場所を指定（必須）。'},
+{cat:'html',q:'img要素のalt属性の役割は？',o:['サイズ指定','画像の説明（利便性向上）','リンク先','枠線'],a:1,e:'alt属性は画像の説明。強く推奨される。'},
+{cat:'html',q:'点（画素）の集まりで表現する画像形式は？',o:['ベクター形式','ラスター形式','SVG形式','テキスト形式'],a:1,e:'ラスター形式。拡大すると画質が劣化する。'},
+{cat:'html',q:'拡大縮小しても画質が劣化しない形式は？',o:['ラスター形式','ベクター形式','JPEG','GIF'],a:1,e:'ベクター形式（点と点を数式で表現）。SVGなど。'},
+{cat:'html',q:'風景写真に最適で非可逆圧縮の形式は？',o:['PNG','GIF','JPEG','SVG'],a:2,e:'JPEGは非可逆・多彩・透過なし。'},
+{cat:'html',q:'透過イラストや文字入り画像に適した可逆形式は？',o:['JPEG','PNG','GIF','SVG'],a:1,e:'PNGは可逆・多彩・透過対応。'},
+{cat:'html',q:'ロゴ・アイコンに最適なベクター形式は？',o:['GIF','WebP','SVG','JPEG'],a:2,e:'SVGはベクター形式で拡大しても劣化しない。'},
+{cat:'html',q:'256色まで・簡単なアニメに使える形式は？',o:['GIF','PNG','JPEG','SVG'],a:0,e:'GIFは可逆・256色・透過/動き対応。'},
+{cat:'html',q:'Webサイト全体の軽量化・高速化に向く形式は？',o:['JPEG','WebP','GIF','BMP'],a:1,e:'WebPは圧縮両対応・多彩・透過/動き対応。'},
+{cat:'html',q:'imgにwidth/heightを指定する主な利点は？',o:['画質が上がる','表示領域を確保し文字の移動を防ぐ','通信が速くなる','SEO'],a:1,e:'読込前に領域が確保され文字の突然の移動を防ぐ。'},
+{cat:'html',q:'width/height属性で単位を省略した場合は？',o:['cm','ピクセル(px)','pt','em'],a:1,e:'省略時はピクセル。整数値のみ。'},
+{cat:'html',q:'テーブルの1行の範囲を表す要素は？',o:['td','tr','th','table'],a:1,e:'tr（table row）＝1行の範囲。'},
+{cat:'html',q:'テーブルのセル（データ）を表す要素は？',o:['tr','td','table','tbody'],a:1,e:'td（table data）＝セル。データはtdの中。'},
+{cat:'html',q:'テーブルの見出しセルを表す要素は？',o:['td','th','tr','thead'],a:1,e:'th（table header）＝見出しセル。'},
+{cat:'html',q:'テーブルの正しい3層構造は？',o:['セル→行→表','表→行→セル','行→表→セル','表→セル→行'],a:1,e:'テーブルの範囲→1行→セルの3層。'},
+{cat:'html',q:'セルを右方向（横）に連結する属性は？',o:['rowspan','colspan','merge','span'],a:1,e:'colspanが横（列）連結、rowspanが縦（行）連結。'},
+{cat:'html',q:'セルを下方向（縦）に連結する属性は？',o:['colspan','rowspan','vspan','downspan'],a:1,e:'rowspanで下方向に連結。値は連結数。'},
+{cat:'html',q:'HTML5以降で禁止された縦位置指定属性は？',o:['align','valign','vertical','position'],a:1,e:'valign属性はHTML5以降で禁止。'},
+{cat:'html',q:'table要素にborder="1"を付けないと線は？',o:['太い線が出る','表示されない','点線が出る','エラー'],a:1,e:'規定では線は表示されない。本来はCSSで指定。'},
+{cat:'html',q:'Webアプリ開発で主役となる、データを送る要素は？',o:['リスト要素','フォーム要素','テーブル要素','見出し要素'],a:1,e:'フォーム要素がWebアプリ開発の主役。'},
+{cat:'html',q:'旧仕様で「前後に改行が入る」分類は？',o:['インライン要素','ブロック要素','空要素','疑似要素'],a:1,e:'ブロック要素(h1,p,table,ul,div等)。'},
+{cat:'html',q:'旧仕様で「改行が入らない」分類は？',o:['ブロック要素','インライン要素','ルート要素','メタ要素'],a:1,e:'インライン要素(a,img,br,span等)。'},
+{cat:'html',q:'CSS/JS用の区画作成タグ（ブロック的）は？',o:['<span>','<div>','<p>','<section>'],a:1,e:'divは区画作成用、spanは範囲選択用。'},
+{cat:'html',q:'CSS/JS用の範囲選択タグ（インライン的）は？',o:['<div>','<span>','<a>','<p>'],a:1,e:'spanは範囲選択用（インライン的）。'},
+{cat:'html',q:'HTMLの標準化団体は？',o:['W3C','WHATWG','ECMA International','ISO'],a:1,e:'HTMLはWHATWG(元W3C)。CSSはW3C、JSはECMA。'},
+{cat:'html',q:'新仕様での要素分類の呼び名は？',o:['ブロック/インライン','コンテンツモデル(7カテゴリ)','要素モデル','DOMモデル'],a:1,e:'新仕様はコンテンツモデル(7カテゴリ)。'},
+/* ---------- CSS ---------- */
+{cat:'css',q:'CSSの正式名称は？',o:['Cascading Style Sheet','Computer Style System','Central Style Sheet','Coded Style Set'],a:0,e:'CSS＝Cascading Style Sheet。'},
+{cat:'css',q:'CSSの標準化団体は？',o:['WHATWG','W3C','ECMA International','IEEE'],a:1,e:'CSSはW3C、HTMLはWHATWG、JSはECMA。'},
+{cat:'css',q:'h1 {color: red;} の「h1」の部分は？',o:['プロパティ','値','セレクタ','宣言'],a:2,e:'セレクタ＝適用対象。color=プロパティ、red=値。'},
+{cat:'css',q:'h1 {color: red;} の「color」の部分は？',o:['セレクタ','プロパティ','値','スタイル宣言'],a:1,e:'プロパティ＝適用するスタイルの種類。'},
+{cat:'css',q:'同じプロパティが複数指定されると優先されるのは？',o:['最初の設定','後の設定（上書き）','中間の設定','エラー'],a:1,e:'より後の設定が優先（上書き）される。'},
+{cat:'css',q:'CSSのコメントの書き方は？',o:['// コメント','/* コメント */','# コメント','<!-- -->'],a:1,e:'CSSは /* */。Javaの // は使えない。'},
+{cat:'css',q:'CSSの「プロパティ」を日本語に訳すと？',o:['セレクタ','属性','要素','宣言'],a:1,e:'プロパティ＝属性。HTMLの属性(attribute)とは英語で区別。'},
+{cat:'css',q:'その要素すべてに適用するセレクタは？',o:['idセレクタ','要素セレクタ','classセレクタ','疑似クラス'],a:1,e:'要素セレクタ。指定要素すべてに適用。'},
+{cat:'css',q:'複数の要素にまとめて指定するのは？',o:['セレクタのグループ化','子孫セレクタ','疑似クラス','id指定'],a:0,e:'カンマ区切りでグループ化（例 h1,h2）。'},
+{cat:'css',q:'「ul li {…}」のような空白区切りのセレクタは？',o:['グループ化','子孫セレクタ','疑似クラス','隣接セレクタ'],a:1,e:'子孫セレクタ。ul内のli（子孫）に適用。'},
+{cat:'css',q:'マウスを重ねたときの疑似クラスは？',o:[':focus',':hover',':active',':visited'],a:1,e:':hover=重ねたとき。:focus=焦点、:active=クリック。'},
+{cat:'css',q:'焦点をあてたときの疑似クラスは？',o:[':focus',':hover',':active',':link'],a:0,e:':focus=焦点をあてたとき。'},
+{cat:'css',q:'クリックしたときの疑似クラスは？',o:[':hover',':active',':focus',':target'],a:1,e:':active=クリックしたとき。'},
+{cat:'css',q:'疑似クラスを複数指定するとき優先されるのは？',o:['最初のもの','後から設定したもの','中間','ランダム'],a:1,e:'後から設定した値が優先。順番を守る必要がある。'},
+{cat:'css',q:'id属性を指定するセレクタの記号は？',o:['. ','# ','* ','@ '],a:1,e:'#id名で指定。classは.class名。'},
+{cat:'css',q:'class属性を指定するセレクタの記号は？',o:['#','.','$',':'],a:1,e:'.class名で指定。'},
+{cat:'css',q:'id属性の性質として正しいのは？',o:['複数OK','固有（1つだけ）','共有前提','数値のみ'],a:1,e:'idは学籍番号のイメージ。同一idは1つだけ。'},
+{cat:'css',q:'class属性の性質として正しいのは？',o:['1要素のみ','複数の要素を同一扱いできる','固有','使い回せない'],a:1,e:'classはクラス(学級)のイメージ。複数要素が所属可。'},
+{cat:'css',q:'class属性値を複数指定するときの区切りは？',o:['カンマ','スペース','ハイフン','スラッシュ'],a:1,e:'スペースで区切って複数指定できる。'},
+{cat:'css',q:'1つの要素にidとclassを同時指定は？',o:['できない','できる','idのみ','classのみ'],a:1,e:'同時に指定することもできる。'},
+{cat:'css',q:'style属性で直接書くCSSの記述場所は？',o:['インラインスタイル','内部スタイルシート','外部スタイルシート','疑似スタイル'],a:0,e:'インラインスタイル。用途は主に表示確認。'},
+{cat:'css',q:'head内のstyle要素に書く記述場所は？',o:['インラインスタイル','内部スタイルシート','外部スタイルシート','リンクスタイル'],a:1,e:'内部スタイルシート。用途は検討・試行錯誤。'},
+{cat:'css',q:'一般的な運用で推奨されるCSSの記述方法は？',o:['インラインスタイル','内部スタイルシート','外部スタイルシート','手書き'],a:2,e:'外部スタイルシート(.css)。統一感・管理性が高い。'},
+{cat:'css',q:'インラインスタイルの主な用途は？',o:['運用','表示確認','検討','統一'],a:1,e:'インライン=表示確認、内部=検討、外部=運用。'},
+{cat:'css',q:'外部CSSを読み込むhead内の要素は？',o:['<script>','<link>','<style>','<meta>'],a:1,e:'link要素。rel="stylesheet" href="..."。'},
+{cat:'css',q:'link要素でCSSを示すrel属性の値は？',o:['css','stylesheet','style','text/css'],a:1,e:'rel="stylesheet"。hrefにURLを指定。'},
+{cat:'css',q:'link要素本来の役目は？',o:['スクリプト実行','外部リソースの参照','画像圧縮','暗号化'],a:1,e:'外部リソースの参照。CSS以外も読み込める。'},
+{cat:'css',q:'CSSファイル1行目に推奨される文字コード指定は？',o:['<meta charset>','@charset "UTF-8";','#charset','import UTF-8'],a:1,e:'@charset "UTF-8"; を1行目に推奨。'},
+{cat:'css',q:'外部CSSとインラインで同じ指定があると優先は？',o:['外部CSS','インラインスタイル','先に書いた方','適用されない'],a:1,e:'インライン（後者）が優先・上書き。'},
+{cat:'css',q:'HTML5以降、style要素に不要になったのは？',o:['セレクタ','type属性やHTMLコメント','プロパティ','値'],a:1,e:'type="text/css"やHTMLコメントの囲みは不要。'},
+{cat:'css',q:'フォントサイズを指定するプロパティは？',o:['font-family','font-size','text-size','font-weight'],a:1,e:'font-size=サイズ、font-family=種類。'},
+{cat:'css',q:'フォントの種類を指定するプロパティは？',o:['font-size','font-family','font-style','font-weight'],a:1,e:'font-family。複数候補を書ける。'},
+{cat:'css',q:'フォントの太さを指定するプロパティは？',o:['font-size','font-weight','font-style','font-family'],a:1,e:'font-weight=太さ。font-style=書体。'},
+{cat:'css',q:'ゴシック系を表すフォントのキーワードは？',o:['serif','sans-serif','cursive','monospace'],a:1,e:'sans-serif=ゴシック、serif=明朝、monospace=等幅。'},
+{cat:'css',q:'明朝系を表すフォントのキーワードは？',o:['sans-serif','serif','fantasy','cursive'],a:1,e:'serif=明朝系。'},
+{cat:'css',q:'等幅フォントを表すキーワードは？',o:['serif','sans-serif','monospace','cursive'],a:2,e:'monospace=等幅。cursiveは筆記体。'},
+{cat:'css',q:'文字色を指定するプロパティは？',o:['background-color','color','font-color','text-color'],a:1,e:'color=文字色、background-color=背景色。'},
+{cat:'css',q:'背景色を指定するプロパティは？',o:['color','background-color','bg-color','fill'],a:1,e:'background-colorで背景色を指定。'},
+{cat:'css',q:'行揃えを指定するプロパティは？',o:['text-indent','text-align','line-height','vertical-align'],a:1,e:'text-align=行揃え。text-indent=インデント。'},
+{cat:'css',q:'インデント幅を指定するプロパティは？',o:['text-align','text-indent','line-height','margin'],a:1,e:'text-indent=インデント幅。line-height=行の高さ。'},
+{cat:'css',q:'液晶画面の「光の三原色」は？',o:['Yellow,Magenta,Cyan','Red,Green,Blue','Red,Yellow,Blue','White,Black,Gray'],a:1,e:'光の三原色はRGB。3色混ぜると白。'},
+{cat:'css',q:'色を16進数で指定する書き方は？',o:['#rrggbb','rgb(r,g,b)','hsl(...)','color(...)'],a:0,e:'#rrggbb(16進)やrgb(r,g,b)(10進)。各色0〜255。'},
+{cat:'css',q:'光の三原色を3色混ぜると何色？',o:['黒','白','灰','赤'],a:1,e:'光は白。色材(YMC)は黒。'},
+{cat:'css',q:'色材の三原色を3色混ぜると何色？',o:['白','黒','赤','透明'],a:1,e:'色材の三原色(YMC)は黒になる。'},
+{cat:'css',q:'ボックスモデルで「外側の余白」は？',o:['padding','margin','border','content'],a:1,e:'margin=外側の余白、padding=内側、border=境界線。'},
+{cat:'css',q:'ボックスモデルで「内側の余白」は？',o:['margin','padding','border','width'],a:1,e:'padding=内側の余白。'},
+{cat:'css',q:'ボックスモデルの「境界線」は？',o:['margin','padding','border','outline'],a:2,e:'border=境界線。marginとpaddingの間。'},
+{cat:'css',q:'padding/marginで値を1つ指定すると？',o:['上のみ','上下左右すべて','左右のみ','上下のみ'],a:1,e:'1つで上下左右、2つで上下・左右、3つで上・左右・下。'},
+{cat:'css',q:'padding/marginで値を2つ指定すると？',o:['上下・左右','左右・上下','上・下','すべて同じ'],a:0,e:'値2つは上下・左右の順。'},
+{cat:'css',q:'padding/marginで4つの値を指定する順序は？',o:['上→下→左→右','上→右→下→左（時計回り）','左→右→上→下','右→左→上→下'],a:1,e:'上・右・下・左の時計回り。'},
+{cat:'css',q:'padding/borderを幅に含める指定は？',o:['content-box','box-sizing: border-box','width: full','overflow: hidden'],a:1,e:'box-sizing: border-box;で含める。'},
+{cat:'css',q:'border値の指定順は？',o:['色→太さ→種類','太さ→種類→色','種類→色→太さ','太さ→色→種類'],a:1,e:'太さ・種類・色の順(例 1px solid red)。'},
+{cat:'css',q:'borderの種類「solid」は？',o:['破線','点線','1本線','2本線'],a:2,e:'solid=1本線、double=2本線、dotted=点線。'},
+{cat:'css',q:'borderの種類「dotted」は？',o:['1本線','2本線','点線','破線'],a:2,e:'dotted=点線、dashed=破線。'},
+{cat:'css',q:'高さを内容に応じ自動で決める指定は？',o:['height: 0','height: auto','height: max','height: none'],a:1,e:'height: auto;(省略可)。'},
+{cat:'css',q:'各要素が記述順に流れ込む規定のルールは？',o:['フロート','通常フロー','グリッド','絶対配置'],a:1,e:'通常フロー。ブロックは上→下、インラインは左→右。'},
+{cat:'css',q:'通常フローでブロック要素が並ぶ方向は？',o:['左から右','上から下','右から左','下から上'],a:1,e:'ブロックは上→下、インラインは左→右。'},
+{cat:'css',q:'要素を通常フローから外し浮かせるプロパティは？',o:['position','float','display','clear'],a:1,e:'float。後続要素が回り込む。'},
+{cat:'css',q:'floatの回り込みを解除するプロパティは？',o:['float','clear','reset','stop'],a:1,e:'clearプロパティ(例 clear: both;)。'},
+{cat:'css',q:'floatとセットで基本的に使うプロパティは？',o:['position','clear','display','margin'],a:1,e:'floatはclearとセット。解除しないと後続に影響。'},
+{cat:'css',q:'単位「vw」の意味は？',o:['Viewport Width','Virtual Width','Vector Width','Variable Width'],a:0,e:'vw=Viewport Width。100vwで横幅100%。'},
+{cat:'css',q:'「％」指定は何を基準にする？',o:['ウィンドウサイズ','親要素','自身のフォント','画面解像度'],a:1,e:'%は親要素基準。親1000pxなら子100%=1000px。'},
+{cat:'css',q:'「1em」の基準は（font-sizeの場合）？',o:['固定16px','親要素のフォントサイズ','画面幅','1cm'],a:1,e:'親のフォントサイズが基準。親16pxなら2em=32px。'},
+{cat:'css',q:'絶対単位で 1px は何分の1インチ？',o:['1/72 in','1/96 in','1/2.54 in','1/100 in'],a:1,e:'1px=1/96in。1pt=1/72in、1in=2.54cm。'},
+{cat:'css',q:'フレックスボックスで親要素に指定するのは？',o:['float: left','display: flex','position: absolute','clear: both'],a:1,e:'親(コンテナ)にdisplay: flex;。'},
+{cat:'css',q:'フレックスでアイテムを横並びにする記述は？',o:['flex-flow: column','flex-flow: row','float: left','align: row'],a:1,e:'flex-flow: row;で横並び、columnで縦並び。'},
+{cat:'css',q:'フレックスでアイテムを縦並びにする記述は？',o:['flex-flow: row','flex-flow: column','display: block','float: none'],a:1,e:'flex-flow: column;で縦並び。'},
+{cat:'css',q:'フレックスボックスで親要素の呼び名は？',o:['アイテム','コンテナ','ボックス','フロー'],a:1,e:'親=コンテナ、子=アイテム。'},
+{cat:'css',q:'フレックスボックスで子要素の呼び名は？',o:['コンテナ','アイテム','ブロック','ノード'],a:1,e:'子要素をアイテムと呼ぶ。'},
+{cat:'css',q:'floatとフレックスの「解除」の違いは？',o:['両方必要','floatは解除必要・flexは不要','両方不要','flexだけ必要'],a:1,e:'floatはclearで解除、flexは影響が閉じ解除不要。'},
+{cat:'css',q:'様々な端末サイズに自動対応する手法は？',o:['アダプティブ','レスポンシブWebデザイン','フルードデザイン','固定デザイン'],a:1,e:'レスポンシブWebデザイン。'},
+{cat:'css',q:'メディアクエリーはプログラミングの何に相当？',o:['for文','if文','関数','変数'],a:1,e:'if文に相当。条件で書き分ける。'},
+{cat:'css',q:'@media (max-width: 600px) の意味は？',o:['600px以上','600px以下','ちょうど600px','600px超'],a:1,e:'max-width=指定サイズ以下。'},
+{cat:'css',q:'@media (min-width: 600px) の意味は？',o:['600px以下','600px以上','ちょうど600px','600px未満'],a:1,e:'min-width=指定サイズ以上。'},
+{cat:'css',q:'画面切り替えの境界サイズを何と呼ぶ？',o:['ビューポート','ブレイクポイント','フロー','マージン'],a:1,e:'ブレイクポイント。'},
+{cat:'css',q:'モバイルファーストで基本のCSSを書く対象は？',o:['デスクトップ用','スマートフォン用','タブレット用','印刷用'],a:1,e:'スマホ用を基本に、最後にデスクトップ用を上書き。'},
+{cat:'css',q:'@media で screen が指す対象は？',o:['プリンタ','print以外のデバイス(PC・スマホ等)','すべて','音声のみ'],a:1,e:'screen=print以外。allが規定値、printはプリンタ。'},
+{cat:'css',q:'@media でデバイス種類を省略した場合の規定値は？',o:['screen','all','print','none'],a:1,e:'規定値はall。'},
+{cat:'css',q:'CSSピクセルを参照させるhead内のmeta要素は？',o:['charset','viewport','description','keywords'],a:1,e:'<meta name="viewport" content="width=device-width, initial-scale=1">'},
+{cat:'css',q:'従来の1px内に表示する倍率を何と呼ぶ？',o:['解像度','デバイスピクセル比(DPR)','CSSピクセル','vw'],a:1,e:'DPR。端末で異なりピクセル数が比例しない。'},
+{cat:'css',q:'複数の物理ピクセルで構成する疑似ピクセルは？',o:['DPR','CSSピクセル','画面解像度','ドット'],a:1,e:'CSSピクセル。DPRが変わっても表示を一定に保つ。'},
+{cat:'css',q:'ブラウザ既定の最小限のスタイルを何という？',o:['inline stylesheet','user agent stylesheet','author stylesheet','base css'],a:1,e:'user agent stylesheet。'},
+
+/* ---------- JavaScript ---------- */
+{cat:'js',q:'JavaScriptの実行方式は？',o:['コンパイラ方式','インタプリタ方式（逐次実行）','アセンブル方式','事前翻訳方式'],a:1,e:'インタプリタ方式（逐次実行）。Javaはコンパイラ方式。'},
+{cat:'js',q:'Javaの実行方式は？',o:['インタプリタ方式','コンパイラ方式（翻訳実行）','逐次実行','スクリプト方式'],a:1,e:'Javaはコンパイラ方式（翻訳実行）。'},
+{cat:'js',q:'JavaScriptの標準化団体は？',o:['W3C','WHATWG','ECMA International','ISO'],a:2,e:'JavaScriptはECMA International。'},
+{cat:'js',q:'JavaScriptの開発当初の名前は？',o:['LiveScript','ActionScript','TypeScript','JScript'],a:0,e:'当初はLiveScript。JavaにあやかりJavaScriptに改名。'},
+{cat:'js',q:'ブラウザを構成する要素を管理するモデルは？',o:['DOM','BOM','COM','ROM'],a:1,e:'BOM=Browser Object Model。本体はwindow。'},
+{cat:'js',q:'コンソールに出力するメソッドは？',o:['document.write()','console.log()','window.alert()','prompt()'],a:1,e:'console.log()。System.out.println()相当。'},
+{cat:'js',q:'利用者に通知（ポップアップ）するメソッドは？',o:['console.log()','alert()','prompt()','write()'],a:1,e:'window.alert(文字列)で通知。'},
+{cat:'js',q:'利用者にデータ入力を求めるメソッドは？',o:['alert()','prompt()','log()','write()'],a:1,e:'prompt(入力ガイド)でデータ入力を求める。'},
+{cat:'js',q:'ブラウザに直接データを出力するメソッドは？',o:['console.log()','document.write()','alert()','prompt()'],a:1,e:'document.write()。ただし強く非推奨。'},
+{cat:'js',q:'表示領域を表すオブジェクトは？',o:['window','document','console','location'],a:1,e:'document=表示領域。window=ブラウザ本体。'},
+{cat:'js',q:'JavaScriptの外部ファイルの拡張子は？',o:['.css','.js','.java','.html'],a:1,e:'.js。script要素のsrc属性で指定。'},
+{cat:'js',q:'script要素を一般的に記述する位置は？',o:['head内の先頭','</body>の直前','html外','title内'],a:1,e:'表示優先のため</body>直前に記述。'},
+{cat:'js',q:'スクリプトの読み込み後すぐ実行する属性は？',o:['defer','async','load','sync'],a:1,e:'async=読込後すぐ実行。deferはレンダリング後。'},
+{cat:'js',q:'実行をレンダリング後まで遅らせる属性は？',o:['async','defer','wait','delay'],a:1,e:'defer。読込は並行、実行はレンダリング後。'},
+{cat:'js',q:'関数を先に読み込ませたい場合、scriptはどこ？',o:['body末尾','head内','html外','どこでもよい'],a:1,e:'表示前に処理させたいならhead内に書く。'},
+{cat:'js',q:'JavaScriptの型付けの特徴は？',o:['静的型付け','動的型付け（代入時に型が決まる）','型がない','宣言時に固定'],a:1,e:'動的型付け。型は可変。'},
+{cat:'js',q:'Javaの型付けの特徴は？',o:['動的型付け','静的型付け（宣言時に型を決める）','型がない','可変'],a:1,e:'Javaは静的型付け。型は不変。'},
+{cat:'js',q:'再代入も再宣言もできない変数宣言は？',o:['var','let','const','def'],a:2,e:'const=再代入も再宣言も不可（定数）。'},
+{cat:'js',q:'再代入はできるが再宣言はできない宣言は？',o:['var','let','const','final'],a:1,e:'let=再代入可・再宣言不可（変数）。'},
+{cat:'js',q:'ブロックスコープに対応せず非推奨の宣言は？',o:['let','const','var','static'],a:2,e:'varはブロックスコープ非対応でバグの元。'},
+{cat:'js',q:'再代入不要なら極力使うべきなのは？',o:['var','let','const','global'],a:2,e:'極力const。バグに気づきやすい。'},
+{cat:'js',q:'前置 ++num の評価順は？',o:['先に返して+1','先に+1して返す','変化しない','エラー'],a:1,e:'前置は先に+1して返す。後置は先に返して+1。'},
+{cat:'js',q:'型変換を行わない厳密な等価演算子は？',o:['==','===','=','!='],a:1,e:'===は型変換せず比較。==は自動変換で予期せぬ動作。'},
+{cat:'js',q:"console.log(0 == '0') の結果は？",o:['true','false','error','undefined'],a:0,e:'==は型変換するのでtrue。===ならfalse。'},
+{cat:'js',q:"console.log(0 === '0') の結果は？",o:['true','false','error','0'],a:1,e:'===は型変換しないのでfalse。'},
+{cat:'js',q:'文字列を数値に変換する関数は？',o:['String()','Number()','Boolean()','parse()'],a:1,e:'Number()で数値化。'},
+{cat:'js',q:'値を文字列に変換する関数は？',o:['Number()','String()','Boolean()','toStr()'],a:1,e:'String()=文字列化。'},
+{cat:'js',q:'値を真偽値に変換する関数は？',o:['Number()','String()','Boolean()','Bool()'],a:2,e:'Boolean()=真偽値化。'},
+{cat:'js',q:'関数を定義するキーワードは？',o:['def','function','func','fun'],a:1,e:'function 関数名(仮引数){…}。仮引数にvar/let不要。'},
+{cat:'js',q:'関数の仮引数にvarやletは必要？',o:['必要','不要','constが必要','letのみ'],a:1,e:'仮引数にvar/letの記述は不要。'},
+{cat:'js',q:'戻り値が不要な場合のreturn文は？',o:['必須','省略できる','void必須','エラー'],a:1,e:'戻り値不要ならreturn文は省略できる。'},
+{cat:'js',q:'関数内で宣言した変数が使える範囲は？',o:['どこでも','その関数の中だけ（関数スコープ）','ファイル全体','ブロック外も可'],a:1,e:'関数スコープ。その関数の中だけ。'},
+{cat:'js',q:'letで宣言した変数のスコープは？',o:['関数スコープのみ','ブロックスコープ','グローバルのみ','なし'],a:1,e:'letは同じブロック内だけ。'},
+{cat:'js',q:'if文中でvar宣言した変数は制御文の外で？',o:['使えない','使える（ブロックを持たない）','エラー','undefined'],a:1,e:'varはブロックスコープを持たず外でも使える。'},
+{cat:'js',q:'JavaScriptのswitch文について正しいのは？',o:['アロー演算子で省略可','Javaの従来のswitchに相当','breakは不要','default必須'],a:1,e:'Javaの従来のswitchに相当。'},
+{cat:'js',q:'JavaScriptのfor文はJavaと比べて？',o:['全く違う','同様の構文','使えない','while専用'],a:1,e:'for文・while文ともJavaと同様。do-whileもある。'},
+{cat:'js',q:'文字列を扱う組み込みオブジェクトは？',o:['Math','Date','String','Array'],a:2,e:'Stringオブジェクト。Date=日付、Math=数値。'},
+{cat:'js',q:'JSで文字列リテラルの引用符は？',o:['二重のみ','一重のみ','一重・二重どちらも可','バッククォートのみ'],a:2,e:'区別なし。JSでは一般的に一重が使われる傾向。'},
+{cat:'js',q:'非推奨とされる文字列抽出メソッドは？',o:['substring()','slice()','substr()','split()'],a:2,e:'substr()はECMAScript標準外で非推奨。'},
+{cat:'js',q:'substr()の引数の指定は？',o:['開始位置と終了位置','開始位置と文字数','終了位置のみ','文字数のみ'],a:1,e:'substrは開始位置と文字数。substringは開始と終了位置。'},
+{cat:'js',q:'substring(3, 7) が抽出するのは？',o:['3文字目から7文字','3以上7未満の位置','3から7を除く','エラー'],a:1,e:'開始位置と終了位置。3以上7未満。'},
+{cat:'js',q:'sliceで負の数を指定すると？',o:['0扱い','末尾から数える','エラー','無視'],a:1,e:'sliceは負数で末尾から。substringは0扱い。'},
+{cat:'js',q:'substringで第1引数>第2引数のとき？',o:['エラー','入れ替えて動作','空文字','0扱い'],a:1,e:'substringは入れ替えて動作。sliceは空文字。'},
+{cat:'js',q:'sliceで第1引数>第2引数のとき？',o:['入れ替える','空文字を返す','エラー','0扱い'],a:1,e:'sliceは空文字を返す。'},
+{cat:'js',q:'日付処理を扱うオブジェクトは？',o:['String','Date','Math','Time'],a:1,e:'Dateオブジェクト。new Date()で生成。'},
+{cat:'js',q:'現時点の日時を生成する書き方は？',o:['Date.now()','new Date()','getDate()','Date()'],a:1,e:'引数なしのnew Date()。'},
+{cat:'js',q:'getMonth()の戻り値の範囲は？',o:['1〜12','0〜11','0〜12','1〜11'],a:1,e:'0〜11。+1して1月〜12月。'},
+{cat:'js',q:'getDay()（曜日）の戻り値の範囲は？',o:['1〜7','0〜6','0〜7','1〜6'],a:1,e:'0〜6（日曜日〜土曜日）。'},
+{cat:'js',q:'constで宣言したDateの構成要素は？',o:['変更不可','変更可能','削除のみ','再代入のみ可'],a:1,e:'構成要素は定数でなくsetMonth等で変更可。再代入不可。'},
+{cat:'js',q:'標準時からの経過ミリ秒を返すメソッドは？',o:['getDate()','getTime()','now()','getMonth()'],a:1,e:'getTime()。1970/1/1 0時を0ミリ秒とする。'},
+{cat:'js',q:'Math.floor(-3.57) の結果は？',o:['-3','-4','3','4'],a:1,e:'floorはより小さい整数へ。-4。'},
+{cat:'js',q:'Math.floor(3.57) の結果は？',o:['3','4','-3','-4'],a:0,e:'floorはより小さい整数へ。3。'},
+{cat:'js',q:'Math.ceil(3.57) の結果は？',o:['3','4','5','-4'],a:1,e:'ceilはより大きい整数へ。4。'},
+{cat:'js',q:'Math.ceil(-3.57) の結果は？',o:['-4','-3','3','4'],a:1,e:'ceilはより大きい整数へ。-3。'},
+{cat:'js',q:'Math.round(-3.57) の結果は？',o:['-3','-4','4','-3.6'],a:1,e:'四捨五入。-4。'},
+{cat:'js',q:'0以上1未満の乱数を発生させるメソッドは？',o:['Math.random()','Math.rand()','Math.floor()','Math.round()'],a:0,e:'Math.random()。'},
+{cat:'js',q:'JSの「配列」はJavaの何に相当？',o:['配列(固定長)','List','Map','Set'],a:1,e:'JSの配列はJavaのListに相当。可変長。'},
+{cat:'js',q:'JSの「連想配列」はJavaの何に相当？',o:['List','Map','Array','Queue'],a:1,e:'連想配列はJavaのMapに相当。'},
+{cat:'js',q:'データをまとめて格納する構造の総称は？',o:['オブジェクト','コレクション','リスト','マップ'],a:1,e:'コレクション。JSには配列と連想配列がある。'},
+{cat:'js',q:'配列リテラルで空配列を作る書き方は？',o:['{}','[]','()','new'],a:1,e:'[]が空配列。{}は空の連想配列。'},
+{cat:'js',q:'new Array(5) は何を生成する？',o:['[5]','要素数5の配列','[0,1,2,3,4]','エラー'],a:1,e:'引数1つは要素数指定。要素数5の配列。'},
+{cat:'js',q:'new Array(1,2) は何を生成する？',o:['要素数12の配列','配列 [1,2]','[1] [2]','エラー'],a:1,e:'引数2つ以上は要素の指定。配列[1,2]。'},
+{cat:'js',q:'配列の添え字は何から始まる？',o:['1','0','-1','任意'],a:1,e:'添え字は0から始まる。'},
+{cat:'js',q:'存在しない添え字にアクセスすると返る値は？',o:['null','undefined','0','error'],a:1,e:'undefinedになる。'},
+{cat:'js',q:'「明示的に空」と表現したい場合に使う値は？',o:['empty','null','undefined','void'],a:1,e:'null=明示的に空。undefined=未定義。'},
+{cat:'js',q:'「未定義」を表す値は？',o:['null','empty','undefined','none'],a:2,e:'undefined=未定義。emptyを参照するとundefined。'},
+{cat:'js',q:'constで宣言した配列の要素は？',o:['変更不可','変更可能','削除のみ','追加のみ'],a:1,e:'要素は変更可。配列そのものの再代入は不可。'},
+{cat:'js',q:'配列の要素数を調べるプロパティは？',o:['size','length','count','num'],a:1,e:'lengthプロパティ。値設定で要素数も変更可。'},
+{cat:'js',q:'配列の末尾に要素を追加するメソッドは？',o:['pop()','push()','shift()','unshift()'],a:1,e:'push()=末尾追加、pop()=末尾削除。'},
+{cat:'js',q:'配列の末尾の要素を削除するメソッドは？',o:['push()','pop()','shift()','unshift()'],a:1,e:'pop()=末尾削除。'},
+{cat:'js',q:'配列の先頭に要素を追加するメソッドは？',o:['push()','unshift()','shift()','pop()'],a:1,e:'unshift()=先頭追加、shift()=先頭削除。'},
+{cat:'js',q:'配列の先頭の要素を削除するメソッドは？',o:['pop()','shift()','unshift()','splice()'],a:1,e:'shift()=先頭削除。'},
+{cat:'js',q:'途中の要素の追加・削除に使うメソッドは？',o:['push()','splice()','concat()','slice()'],a:1,e:'splice(添え字,0/1,要素)。0=挿入、1=削除。'},
+{cat:'js',q:'splice()の第2引数「1」は何を意味する？',o:['挿入','削除','置換','コピー'],a:1,e:'0で挿入、1で削除。'},
+{cat:'js',q:'文字列を区切って配列にするメソッドは？',o:['join()','split()','slice()','concat()'],a:1,e:'split()に区切り文字を指定。'},
+{cat:'js',q:'配列を連結して文字列にするメソッドは？',o:['split()','join()','concat()','push()'],a:1,e:'join()に連結文字を指定。'},
+{cat:'js',q:'連想配列の要素は何で管理する？',o:['添え字','名前（キー）','番号','ハッシュ値'],a:1,e:'名前（キー）で管理。{キー:値}。'},
+{cat:'js',q:'連想配列を表す括弧は？',o:['[ ]','{ }','( )','< >'],a:1,e:'連想配列は{ }、配列は[ ]。'},
+{cat:'js',q:"obj.name = '太郎' の書き方を何という？",o:['ブラケット記法','ドット記法','スロット記法','配列記法'],a:1,e:"ドット記法。obj['name']はブラケット記法。"},
+{cat:'js',q:"obj['age'] = 21 の書き方を何という？",o:['ドット記法','ブラケット記法','配列記法','キー記法'],a:1,e:'ブラケット記法。'},
+{cat:'js',q:'constで宣言した連想配列のキー追加・上書きは？',o:['不可','可能','削除のみ','エラー'],a:1,e:'キーは追加・上書き可。再代入は不可。'},
+{cat:'js',q:'配列を1つずつ取り出す拡張for文の書式は？',o:['for(let x of 配列)','for(let x in 配列)','for(x : 配列)','foreach(x, 配列)'],a:0,e:'配列はof、連想配列(キー)はin。'},
+{cat:'js',q:'連想配列のキーを取り出す拡張for文で使うのは？',o:['of','in','on','at'],a:1,e:'for(let キー in 連想配列)。'},
+{cat:'js',q:'連想配列のキー一覧を取得するメソッドは？',o:['Object.keys()','Object.values()','keys()','getKeys()'],a:0,e:'Object.keys()でキー一覧を取得。'},
+{cat:'js',q:'要素が連想配列である配列を何と呼ぶ？',o:['複雑なオブジェクト','オブジェクトの配列','配列の連想配列','ネスト配列'],a:1,e:'オブジェクトの配列。同じプロパティのセットを持つデータ群。'},
+
+/* ---------- DOM / Form / jQuery ---------- */
+{cat:'dom',q:'DOMの正式名称は？',o:['Document Object Model','Data Object Model','Dynamic Object Model','Document Order Map'],a:0,e:'DOM=Document Object Model。'},
+{cat:'dom',q:'DOMとBOMの違いは？',o:['DOMはブラウザ、BOMはページ','DOMはWebページ、BOMはブラウザ','同じもの','どちらもサーバ'],a:1,e:'DOM=Webページの要素、BOM=ブラウザの要素。'},
+{cat:'dom',q:'DOM操作でwindowの子にあたるオブジェクトは？',o:['html','document','body','console'],a:1,e:'window - document - html - head/body。'},
+{cat:'dom',q:'id属性から要素を取得するメソッドは？',o:['getElementByClass()','getElementById()','querySelector()','getElement()'],a:1,e:'document.getElementById(id名)。'},
+{cat:'dom',q:'要素をJSで操作する前に必要なことは？',o:['CSSを書く','要素をオブジェクトとして取得','リロード','通信'],a:1,e:'事前にオブジェクトとして取得しておく。'},
+{cat:'dom',q:'要素内の「文字列のみ」を変更するプロパティは？',o:['innerHTML','textContent','value','innerText'],a:1,e:'textContent。セキュリティと性能で推奨。'},
+{cat:'dom',q:'要素内の「HTML要素」を変更するプロパティは？',o:['textContent','innerHTML','value','style'],a:1,e:'innerHTML。HTML要素も変更できる。'},
+{cat:'dom',q:'文字列のみ表示する場合に推奨されるのは？',o:['innerHTML','textContent','document.write()','alert()'],a:1,e:'textContentが推奨される。'},
+{cat:'dom',q:'要素のCSSを操作するとき取得するプロパティは？',o:['css','style','class','design'],a:1,e:'styleプロパティ(CSSStyleDeclaration)。'},
+{cat:'dom',q:'JSでCSSプロパティ名はどう書く？',o:['ケバブケース','キャメルケース','スネークケース','大文字'],a:1,e:'キャメルケース(background-color→backgroundColor)。'},
+{cat:'dom',q:'CSSの background-color はJSでどう書く？',o:['background-color','backgroundColor','background_color','BackgroundColor'],a:1,e:'キャメルケースでbackgroundColor。'},
+{cat:'dom',q:'要素.style.〜 で操作しているのはどれ？',o:['style要素','style属性','外部CSS','user agent stylesheet'],a:1,e:'各要素のstyle属性を操作している。'},
+{cat:'dom',q:'CSSのプロパティ名で使われる記法は？',o:['キャメルケース','ケバブケース','スネークケース','パスカルケース'],a:1,e:'CSSプロパティ名・HTML属性名はケバブケース。'},
+{cat:'dom',q:'変数名・メソッド名に使う記法は？',o:['パスカルケース','キャメルケース','スネークケース','ケバブケース'],a:1,e:'キャメルケース。'},
+{cat:'dom',q:'クラス名に使う記法は？',o:['キャメルケース','パスカルケース','スネークケース','ケバブケース'],a:1,e:'パスカルケース(常に先頭大文字)。'},
+{cat:'dom',q:'DBのカラム名・ファイル名に使う記法は？',o:['ケバブケース','スネークケース','キャメルケース','パスカルケース'],a:1,e:'スネークケース(アンダースコア)。'},
+{cat:'dom',q:'定数名に使う、すべて大文字の記法は？',o:['キャメルケース','コンスタントケース','パスカルケース','ケバブケース'],a:1,e:'コンスタントケース。'},
+{cat:'dom',q:'JSの実行時期を指定するHTML属性を何という？',o:['セレクタ','イベントハンドラ','リスナー','プロパティ'],a:1,e:'イベントハンドラ属性。'},
+{cat:'dom',q:'要素が押下されたときのイベントハンドラは？',o:['onmouseover','onclick','onmouseout','onload'],a:1,e:'onclick=押下時。'},
+{cat:'dom',q:'マウスが要素に重なったときのハンドラは？',o:['onclick','onmouseover','onmouseout','onfocus'],a:1,e:'onmouseover。離れたときはonmouseout。'},
+{cat:'dom',q:'マウスが要素から離れたときのハンドラは？',o:['onmouseover','onmouseout','onclick','onblur'],a:1,e:'onmouseout。'},
+{cat:'dom',q:'ハンドラ属性に直接JSを書くより推奨されるのは？',o:['直接記述','関数の呼び出し','コメント化','外部通信'],a:1,e:'HTMLとの親和性のため関数の呼び出しが一般的。'},
+{cat:'dom',q:'HTMLとJSを完全に分けて管理するのに使うのは？',o:['イベントハンドラ','イベントリスナー','インラインスクリプト','style属性'],a:1,e:'イベントリスナー(addEventListener)。'},
+{cat:'dom',q:'addEventListenerでonclickに対応するイベント名は？',o:['onclick','click','clicked','press'],a:1,e:'接頭辞onを外す。click。'},
+{cat:'dom',q:'addEventListenerの第2引数で正しいのは？',o:['関数名()と書く','関数名のみ（()不要）','文字列で囲む','無名のみ'],a:1,e:'()は不要。関数オブジェクトを指定。'},
+{cat:'dom',q:'Webアプリでユーザーとの重要な接点となる画面は？',o:['テーブル','フォーム','リスト','ヘッダー'],a:1,e:'フォーム。入力欄やボタン。'},
+{cat:'dom',q:'ラベルと入力欄を関連付けるのに使うのは？',o:['<label>とfor属性','<span>とid','<div>とclass','<a>とhref'],a:0,e:'<label>要素とfor属性。'},
+{cat:'dom',q:'1行のテキストボックスを作るのは？',o:['<textarea>','<input type="text">','<select>','<button>'],a:1,e:'<input type="text">。textareaは複数行。'},
+{cat:'dom',q:'複数行入力欄を作る要素は？',o:['<input>','<textarea>','<select>','<option>'],a:1,e:'<textarea>要素。'},
+{cat:'dom',q:'ラジオボタンを同じグループにする方法は？',o:['同じidにする','同じname属性にする','同じclassにする','同じvalue'],a:1,e:'name属性を同じにする。'},
+{cat:'dom',q:'単独でON/OFFが可能なフォーム部品は？',o:['ラジオボタン','チェックボックス','セレクトボックス','テキストボックス'],a:1,e:'チェックボックスは単独でon/off可。'},
+{cat:'dom',q:'ドロップダウンメニューを作る要素は？',o:['<input>','<select>と<option>','<datalist>','<menu>'],a:1,e:'<select>と<option>。'},
+{cat:'dom',q:'フォームでデータの「送り先」を指定する属性は？',o:['method','action','target','src'],a:1,e:'action=送り先、method=送り方。'},
+{cat:'dom',q:'フォームでデータの「送り方」を指定する属性は？',o:['action','method','type','name'],a:1,e:'method属性。GETかPOSTの二択。'},
+{cat:'dom',q:'GET指定の場合、パラメータはどう渡される？',o:['ボディデータ','URLの引数','ヘッダ','Cookie'],a:1,e:'GETはURLの引数として渡される。'},
+{cat:'dom',q:'POST指定の場合、パラメータはどう送られる？',o:['URLの引数','HTTP通信のボディデータ','メール','ファイル'],a:1,e:'POSTはボディデータとして送信。'},
+{cat:'dom',q:'テキストボックスの入力文字列を取得するプロパティは？',o:['checked','value','text','content'],a:1,e:'valueプロパティ。'},
+{cat:'dom',q:'チェック/ラジオのON/OFFを調べるプロパティは？',o:['value','checked','selected','on'],a:1,e:'checked。true=ON、false=OFF。'},
+{cat:'dom',q:'外部から入力されたデータは基本何型？',o:['数値','文字列','真偽値','配列'],a:1,e:'基本的に文字列。数値はparseInt等で変換。'},
+{cat:'dom',q:'入力データを整数に変換する関数は？',o:['String()','parseInt()','Boolean()','Number.raw()'],a:1,e:'parseInt()=整数、parseFloat()=小数。'},
+{cat:'dom',q:'input要素で数値専用の入力欄にする指定は？',o:['type="text"','type="number"','type="int"','type="digit"'],a:1,e:'type="number"。'},
+{cat:'dom',q:'input要素で入力を伏字にする指定は？',o:['type="text"','type="password"','type="hidden"','type="secret"'],a:1,e:'type="password"。'},
+{cat:'dom',q:'入力パターンを正規表現で指定する属性は？',o:['type','pattern','regex','format'],a:1,e:'pattern属性に正規表現を指定。'},
+{cat:'dom',q:'jQueryとは何か？',o:['新しい言語','JavaScriptを簡単に使えるコード集','ブラウザ','CSSフレームワーク'],a:1,e:'JavaScriptを少ない記述で使えるコード集。'},
+{cat:'dom',q:'jQueryを使うために必要な準備は？',o:['何もいらない','コード集を読み込む','コンパイル','インストーラ実行'],a:1,e:'コード集なのでscript要素で読み込む。'},
+{cat:'dom',q:'jQueryで一般的に使われる簡略記号は？',o:['#','$','@','&'],a:1,e:'jQuery()は$で簡略化。'},
+{cat:'dom',q:'jQueryで無名関数の関数名が不要な理由は？',o:['エラーになる','jQueryで使うため外部から呼ばない','短くするため','決まり'],a:1,e:'jQueryで使い外部から呼ばないため名前不要。'},
+{cat:'dom',q:'jQueryで文字列を取得・書き換えるメソッドは？',o:['.html()','.text()','.css()','.on()'],a:1,e:'.text()=textContent相当。'},
+{cat:'dom',q:'jQueryでHTMLを取得・書き換えるメソッドは？',o:['.text()','.html()','.css()','.attr()'],a:1,e:'.html()=innerHTML相当。'},
+{cat:'dom',q:'jQueryでCSSを変更するメソッドは？',o:['.style()','.css()','.class()','.design()'],a:1,e:'.css()。'},
+{cat:'dom',q:'jQueryでイベント時の関数を割り当てるメソッドは？',o:['.click()','.on()','.event()','.bind()'],a:1,e:'.on(イベント名, 無名関数)。'},
+{cat:'dom',q:"jQueryの $('#msg') はどのセレクタ？",o:['要素セレクタ','idセレクタ','classセレクタ','疑似クラス'],a:1,e:'#はid、.はclass。CSSと同じ書き方。'},
+{cat:'dom',q:'jQueryの $(...) の中身3要素は？',o:['タグ・属性・値','jQueryオブジェクト・メソッド・引数','セレクタ・プロパティ・値','id・class・name'],a:1,e:'①jQueryオブジェクト②メソッド③引数。'},
+{cat:'dom',q:'jQueryの .on() はJSの何に相当？',o:['getElementById()','addEventListener()','innerHTML','querySelector()'],a:1,e:'.on()=addEventListener()相当。'}
+];
+
+/* ================= 記述式 問題データ ================= */
+const written = [
+{tag:'HTMLの仕組み', q:'HTMLとは何か、その役割とともに説明しなさい。', model:'HTMLとは<span class="kw">HyperText Markup Language</span>の略で、Webページの<span class="kw">骨組み・構造</span>を作るための<span class="kw">マークアップ言語</span>である。見出し・段落・画像・リンクなどの構成部品にタグで印(マーク)を付けて文書を構造化する。プログラミング言語ではない点に注意。'},
+{tag:'CSSの仕組み', q:'CSSとは何か、その役割と正式名称を含めて説明しなさい。', model:'CSSとは<span class="kw">Cascading Style Sheet</span>の略で、Webページの<span class="kw">見た目・デザイン</span>を整えるための<span class="kw">スタイルシート言語</span>である。文字の色やサイズ、余白、背景色、レイアウトなどを指定する。HTMLが構造、CSSが装飾という役割分担になっている。'},
+{tag:'JavaScriptの仕組み', q:'JavaScriptとは何か、その役割と実行方式を含めて説明しなさい。', model:'JavaScriptは、Webページに<span class="kw">動き・機能</span>を付けるための<span class="kw">プログラミング言語(スクリプト言語)</span>である。ブラウザ上で動作し、<span class="kw">インタプリタ方式(逐次実行)</span>を採用している。ユーザーの操作に応じてページの内容を動的に変化させることができる。'},
+{tag:'3言語の役割', q:'HTML・CSS・JavaScriptの3つの言語の役割の違いを、それぞれ簡潔に説明しなさい。', model:'<span class="kw">HTML</span>はページの骨組み・構造を作る(家でいう柱や壁)。<span class="kw">CSS</span>は見た目・デザインを整える(壁紙や窓などの内装)。<span class="kw">JavaScript</span>はページに動き・機能を付ける(自動ドアや家電などの設備)。'},
+{tag:'Webの仕組み', q:'ブラウザがWebページを表示するまでの、リクエストとレスポンスの流れを説明しなさい。', model:'ブラウザは<span class="kw">URL</span>でWebサーバを特定し、Webページを要求する(<span class="kw">リクエスト</span>)。サーバは該当するHTMLデータを探して返す(<span class="kw">レスポンス</span>)。ブラウザは受け取ったHTMLを解釈し、人間が読みやすい形に表示する(<span class="kw">レンダリング</span>)。この通信規約が<span class="kw">HTTP</span>である。'},
+{tag:'用語', q:'HTTPとは何か説明しなさい。', model:'HTTPは<span class="kw">HyperText Transfer Protocol</span>の略で、ブラウザとWebサーバの間でデータをやり取りするための<span class="kw">通信規約(プロトコル)</span>である。'},
+{tag:'用語', q:'URLとは何か、正式名称を含めて説明しなさい。', model:'URLは<span class="kw">Uniform Resource Locator</span>の略で、Webサーバを特定しWebページの場所を示す<span class="kw">アドレス(住所)</span>のこと。ブラウザはURLをもとにWebページを要求する。'},
+{tag:'用語', q:'ドメイン名とホスト名の違いを説明しなさい。', model:'<span class="kw">ドメイン名</span>はインターネット上の「住所」に相当し、重複登録できず早い者勝ちである。<span class="kw">ホスト名</span>はネットワークの中心的役割を果たすコンピュータの名前で「建造物」に相当する。両者を合わせたものが<span class="kw">FQDN</span>(完全修飾ドメイン名)。'},
+{tag:'HTML', q:'空要素とは何か、例を挙げて説明しなさい。', model:'<span class="kw">空要素</span>とは、コンテント(内容)がなく<span class="kw">終了タグを持たない</span>要素のこと。例として<span class="kw">meta要素、br要素、hr要素、img要素</span>などがある。'},
+{tag:'HTML', q:'head要素とbody要素の違いを説明しなさい。', model:'<span class="kw">head要素</span>にはWebページに関する付加情報(文字コードやタイトルなど)を記述し、原則ブラウザには表示されない。<span class="kw">body要素</span>にはブラウザに実際に表示される内容を記述する。'},
+{tag:'HTML', q:'DOCTYPE宣言の役割を説明しなさい。', model:'DOCTYPE宣言(<span class="kw">&lt;!DOCTYPE html&gt;</span>)はHTMLファイルの1行目に書く<span class="kw">文書型宣言</span>である。これがないとブラウザが<span class="kw">互換モード</span>(過去の独自ルール)で解釈し、CSSやJavaScriptの表示・挙動が意図と異なる場合がある。'},
+{tag:'HTML', q:'マークアップ言語とプログラミング言語の違いを、HTMLを例に説明しなさい。', model:'マークアップ言語は、文書の各要素に<span class="kw">タグ(印)を付けて構造を表現</span>する言語であり、HTMLがこれにあたる。一方プログラミング言語は<span class="kw">処理や計算などのロジック</span>を記述する言語で、JavaScriptがこれにあたる。HTMLは計算などの処理は行わない。'},
+{tag:'CSS', q:'CSSのセレクタ・プロパティ・値の関係を、例を用いて説明しなさい。', model:'例えば h1 {color: red;} の場合、<span class="kw">セレクタ</span>(h1)はスタイルを適用する対象を指定し、<span class="kw">プロパティ</span>(color)は適用するスタイルの種類を、<span class="kw">値</span>(red)は具体的な設定内容を表す。「h1要素の、色を、赤くする」という意味になる。'},
+{tag:'CSS', q:'id属性とclass属性の違いを説明しなさい。', model:'<span class="kw">id属性</span>は要素に固有のIDを与えるもので、同じページ内に同じidは<span class="kw">1つだけ</span>しか使えない(学籍番号のイメージ)。<span class="kw">class属性</span>は複数の要素を同一扱いするもので、<span class="kw">複数の要素で共有</span>できる(クラス=学級のイメージ)。'},
+{tag:'CSS', q:'CSSの記述場所を3つ挙げ、簡単に説明しなさい。', model:'①<span class="kw">インラインスタイル</span>(style属性)…要素に直接記述、表示確認向き。②<span class="kw">内部スタイルシート</span>(style要素)…head内に記述、検討向き。③<span class="kw">外部スタイルシート</span>(CSSファイル)…link要素で読み込む、運用で推奨される。'},
+{tag:'CSS', q:'ボックスモデルを構成する4つの要素を、内側から順に説明しなさい。', model:'内側から順に、①<span class="kw">コンテント</span>(内容)、②<span class="kw">padding</span>(内側の余白)、③<span class="kw">border</span>(境界線)、④<span class="kw">margin</span>(外側の余白)。CSSでレイアウトを組む際の基本となる考え方である。'},
+{tag:'CSS', q:'レスポンシブWebデザインとは何か説明しなさい。', model:'<span class="kw">レスポンシブWebデザイン</span>とは、ユーザビリティを確保しながら、PC・スマホ・タブレットなど<span class="kw">様々な端末の画面サイズに自動で対応</span>してWebページを適切に表示するためのデザイン手法である。<span class="kw">メディアクエリー</span>を使ってCSSを書き分ける。'},
+{tag:'JavaScript', q:'JavaScriptの変数宣言 let と const の違いを説明しなさい。', model:'<span class="kw">let</span>は再代入はできるが再宣言はできない(変数として使う)。<span class="kw">const</span>は再代入も再宣言もできない(定数として使う)。どちらもブロックスコープを持ち、再代入の必要がなければ<span class="kw">極力constを使う</span>とバグに気づきやすい。'},
+{tag:'JavaScript', q:'== と === の違いを説明しなさい。', model:'<span class="kw">==</span>は比較の際に<span class="kw">自動で型変換</span>を行うため、0 == "0" が true になるなど予期せぬ動作の原因になる。<span class="kw">===</span>(厳密等価演算子)は<span class="kw">型変換を行わず</span>比較するため、より予測可能な動作が得られる。基本は===を使う。'},
+{tag:'DOM/用語', q:'DOMとは何か、正式名称を含めて説明しなさい。', model:'DOMは<span class="kw">Document Object Model</span>の略で、<span class="kw">Webページを構成する要素をオブジェクトとして扱う</span>仕組みである。JavaScriptでページの内容を変更するには、事前にgetElementById()などで操作対象の要素をオブジェクトとして取得しておく必要がある。'}
+];
+
+/* ================= 単語集データ（pri:優先度 3=最重要,2=重要,1=基本） ================= */
+const glossary = [
+{sec:'Web・通信の仕組み', items:[
+['HTTP','ブラウザとWebサーバ間の通信規約(プロトコル)。HyperText Transfer Protocol。',3],
+['SQL','WebサーバとDBサーバ間で使う問い合わせ言語(データ管理)。',3],
+['WWW','World Wide Web。世界中に張り巡らされたコンピュータの通信網。',2],
+['URL','Uniform Resource Locator。Webサーバを特定しWebページを要求するアドレス。',3],
+['リクエスト / レスポンス','ブラウザ→サーバがリクエスト、サーバ→ブラウザがレスポンス。',3],
+['レンダリング','受け取ったHTMLデータを画面に表示すること。',3],
+['ハイパーテキスト','リンク(URL)を埋め込めるドキュメント形式。',2],
+['ホスト名','ホストコンピュータの略。建造物に相当。例 news.yahoo.co.jp の news。',2],
+['ドメイン名','インターネットの住所に相当。重複不可・早い者勝ち。',3],
+['FQDN','Fully Qualified Domain Name。ホスト名＋ドメイン名(サーバ名)。',2],
+['トップレベルドメイン','ドメインの一番右端(例 jp)。その前がセカンドレベル。',1],
+['DOCTYPE宣言','<!DOCTYPE html>。1行目に書く文書型宣言。ないと互換モードになる。',3],
+['互換モード','過去の独自ルールで解釈するモード。CSS/JSの挙動が変わる。',2],
+]},
+{sec:'HTML', items:[
+['マークアップ言語','タグ(印)で文書を構造化する言語。HTMLがこれ。',3],
+['要素(エレメント)','開始タグ＋内容＋終了タグの全体。',3],
+['タグ / 属性','< >で囲った印がタグ。属性は補足情報(属性名="属性値")。',3],
+['空要素','終了タグを持たない要素。meta, br, hr, img など。',3],
+['head要素','ページの付加情報。原則ブラウザに表示されない(titleは例外)。',3],
+['body要素','ブラウザに表示される内容を記述する。',3],
+['meta要素','メタ情報。<meta charset="UTF-8">で文字コード指定。',2],
+['title要素','ページタイトル。head内だがタブに表示される。',2],
+['lang属性','<html lang="ja">。自動翻訳のミスを避けるためつける。',1],
+['p / br / hr','p=段落、br=改行、hr=意味的な区切り線。装飾はCSS。',2],
+['h1〜h6','見出し(6段階)。h1が最大。大きさでなく構造で選ぶ。',3],
+['a要素','リンク。href属性でリンク先を指定。target="_blank"で新タブ。',3],
+['絶対パス / 相対パス','絶対はルートから、相対は現在地から(../で上の階層)。',2],
+['id属性','要素固有のID。同ページで重複不可、スペース不可。アンカーにも。',3],
+['ul / ol / li','ul=順序なし、ol=順序付き、li=項目。ul/olとliは親子関係。',3],
+['start / type属性','olの開始番号 / 番号種類。typeは参照目的のみ、装飾はCSS。',1],
+['dl / dt / dd','説明リスト。dl=範囲、dt=用語、dd=説明文。1対1でなくてよい。',2],
+['img要素','画像配置。src=場所(必須)、alt=画像の説明(推奨)。',3],
+['ラスター形式','画素の集まりで表現。拡大で劣化(JPEG,GIF,PNG,WebP)。',2],
+['ベクター形式','点と点を線(数式)で表現。拡大しても劣化しない(SVG)。',2],
+['JPEG','非可逆・多彩・透過なし。風景写真、グラデーション向き。',2],
+['GIF','可逆・256色・透過/動き対応。動くスタンプ、簡単なアニメ。',1],
+['PNG','可逆・多彩・透過あり。透過イラスト、文字入り画像向き。',2],
+['WebP','圧縮両対応・多彩・透過/動き。Webサイト全体の軽量化・高速化。',1],
+['SVG','ベクター・可逆・透過。ロゴ、アイコン、単純な図形向き。',2],
+['table / tr / td / th','table=範囲、tr=行、td=セル、th=見出しセル。',3],
+['colspan / rowspan','colspan=横(右)連結、rowspan=縦(下)連結。値は連結数。',2],
+['フォーム要素','サーバへデータを送る要素。Webアプリ開発の主役。',3],
+['ブロック / インライン要素','旧分類。ブロックは前後改行あり(p,div)、インラインは改行なし(a,span)。',2],
+['div / span','div=区画作成(ブロック的)、span=範囲選択(インライン的)。',2],
+]},
+{sec:'CSS', items:[
+['CSS','Cascading Style Sheet。見栄えを整える。標準化団体はW3C。',3],
+['セレクタ/プロパティ/値','h1{color:red;}でh1=セレクタ、color=プロパティ、red=値。',3],
+['CSSのコメント','/* コメント */(Javaの // は使えない)。',2],
+['要素セレクタ','その要素すべてに適用。グループ化(h1,h2)、子孫(ul li)もある。',2],
+['疑似クラス',':hover(重ねた)、:focus(焦点)、:active(クリック)。後の設定が優先。',2],
+['id / class セレクタ','#id名(固有・1つ)、.class名(複数要素で共有可)。',3],
+['インライン/内部/外部','style属性=表示確認、style要素=検討、CSSファイル=運用推奨。',3],
+['link要素','外部CSS読込。rel="stylesheet" href="…"。外部リソース参照が本来の役目。',2],
+['@charset','CSSファイル1行目に @charset "UTF-8"; を推奨。',1],
+['ボックスモデル','内側からcontent・padding(内側余白)・border(境界線)・margin(外側余白)。',3],
+['margin / padding 順序','値4つは上→右→下→左(時計回り)。1つで上下左右、2つで上下・左右。',2],
+['box-sizing: border-box','padding/borderを幅に含める指定。',1],
+['border値の順','太さ→種類→色(例 1px solid red)。solid=1本、double=2本、dotted=点線。',2],
+['font-size/family/weight','サイズ/種類/太さ。sans-serif=ゴシック、serif=明朝、monospace=等幅。',2],
+['color / background-color','文字色/背景色。光の三原色RGB、#rrggbbやrgb()。3色混ぜて白。',2],
+['text-align / text-indent','行揃え/インデント幅。line-height=行の高さ。',1],
+['通常フロー','記述順に配置。ブロックは上→下、インラインは左→右。',2],
+['float / clear','floatで浮かせ回り込み、clearで解除(セットで使う)。',2],
+['フレックスボックス','親(コンテナ)にdisplay:flex。flex-flow:rowで横並び。解除不要。',2],
+['レスポンシブWebデザイン','端末サイズに自動対応する手法。',3],
+['メディアクエリー','@media(max-width:…)等で書き分け。if文に相当。ブレイクポイントで切替。',2],
+['max-width/min-width','max=指定サイズ以下、min=指定サイズ以上。',1],
+['vw / vh / % / em','vw=画面幅基準、%=親要素基準、em=フォントサイズ基準。',1],
+['viewport meta','<meta name="viewport" content="width=device-width, initial-scale=1">',2],
+['DPR / CSSピクセル','DPR=1px内の表示倍率。CSSピクセルで表示サイズを一定に保つ。',1],
+['user agent stylesheet','ブラウザ既定のスタイル。指定なしでも読みやすく表示するため。',1],
+]},
+{sec:'JavaScript', items:[
+['実行方式','インタプリタ方式(逐次実行)。Javaはコンパイラ方式。標準化はECMA International。',3],
+['旧名','開発当初はLiveScript。JavaにあやかりJavaScriptに改名。',1],
+['BOM','Browser Object Model。本体=window、表示領域=document、コンソール=console。',3],
+['console.log()','コンソール出力。System.out.println()相当。',2],
+['alert() / prompt()','alert=通知、prompt=入力を求める。',2],
+['document.write()','ブラウザ出力。DOM等への影響で強く非推奨。',2],
+['async / defer','async=読込後すぐ実行、defer=読込後レンダリング後に実行。',1],
+['動的型付け','代入時に型が決まり型は可変。Javaは静的型付け。',3],
+['var / let / const','var=非推奨、let=再代入可/再宣言不可、const=どちらも不可(定数)。',3],
+['前置 / 後置','++num=先に+1して返す、num++=先に返して+1。',1],
+['=== / !==','厳密等価。型変換せず比較。==は自動変換で予期せぬ動作の原因。',3],
+['型変換関数','String()=文字列、Number()=数値、Boolean()=真偽値。',2],
+['関数','function 関数名(仮引数){…}。仮引数にvar/let不要。戻り値不要ならreturn省略可。',2],
+['スコープ','関数内=関数スコープ、let=ブロックスコープ、var=ブロックを持たない。',2],
+['String/Date/Math','文字列/日付/数値処理の組み込みオブジェクト。',2],
+['substr/substring/slice','substrは非推奨。substring=開始/終了位置、sliceは負数で末尾から。',2],
+['getMonth()/getDay()','月は0〜11(+1)、曜日は0〜6(日〜土)。getTime()=標準時からの経過ミリ秒。',2],
+['Math.floor/ceil/round','floor=小さい整数、ceil=大きい整数、round=四捨五入。random()=0以上1未満。',2],
+['コレクション','データをまとめて格納する総称。JSには配列と連想配列がある。',2],
+['配列','JavaのListに相当。可変長。[]がリテラル。添え字は0から。',3],
+['連想配列','JavaのMapに相当。{キー:値}。名前(キー)で管理。',3],
+['empty/null/undefined','empty=暗に空、null=明示的に空、undefined=未定義。',2],
+['length','配列の要素数。値を設定して増減も可能。',2],
+['push/pop/shift/unshift','push=末尾追加、pop=末尾削除、unshift=先頭追加、shift=先頭削除。',2],
+['splice()','途中の追加・削除。第2引数0=挿入、1=削除。',1],
+['split() / join()','split=文字列→配列、join=配列→文字列。',2],
+['拡張for文','配列はof、連想配列のキーはin。Object.keys()でキー一覧取得。',2],
+]},
+{sec:'DOM / Form / jQuery', items:[
+['DOM','Document Object Model。Webページを構成する要素を操作対象にする。',3],
+['getElementById()','id属性から要素をオブジェクトとして取得する。',3],
+['textContent/innerHTML','textContent=文字列(推奨)、innerHTML=HTML要素も変更可。',3],
+['style プロパティ','要素のstyle属性を操作。CSSプロパティ名はキャメルケース。',2],
+['命名規則','キャメル=変数/メソッド、パスカル=クラス、スネーク=DBカラム、ケバブ=CSS/属性、コンスタント=定数。',2],
+['イベントハンドラ','実行時期を指定するHTML属性。onclick, onmouseover, onmouseout。',3],
+['イベントリスナー','addEventListener("イベント",関数)。HTMLとJSを分離。onを外す、()不要。',3],
+['フォーム','ユーザーとの重要な接点。入力欄・ボタンなど。',2],
+['label / for属性','ラベルと入力欄を関連付ける(アクセシビリティ向上)。',1],
+['input/textarea/select','text=1行、textarea=複数行、select+option=ドロップダウン。',2],
+['name属性','ラジオボタンを同じnameにすると同グループ扱い。',2],
+['action / method','action=送り先、method=送り方(GET/POST)。',3],
+['GET / POST','GET=URLの引数、POST=HTTPのボディデータで送信。',3],
+['value / checked','value=入力値、checked=チェック/ラジオのON(true)/OFF(false)。',2],
+['parseInt/parseFloat','入力(文字列)を数値に変換する関数。',2],
+['type / pattern属性','type="number"等で入力制限、patternで正規表現指定。',1],
+['jQuery','JavaScriptを簡潔に書けるコード集。読み込みが必要。$で簡略化。',2],
+['jQueryメソッド','.text()=textContent、.html()=innerHTML、.css()=スタイル、.on()=イベント。',2],
+['jQuery構造','$(セレクタ).メソッド(引数)。①オブジェクト②メソッド③引数。',1],
+]}
+];
+
+/* ================= 画面制御 ================= */
+const pages=['topPage','quizMenuPage','quizPage','resultPage','writtenPage','glossaryPage'];
+let backTarget='topPage';
+function show(id){ pages.forEach(p=>document.getElementById(p).classList.toggle('hidden',p!==id)); window.scrollTo(0,0); }
+function setHeader(t,back){ document.getElementById('pageTitle').textContent=t; document.getElementById('backBtn').classList.toggle('hidden',!back); }
+function goTop(){ setHeader('Web開発 テスト対策',false); refreshWrongCount(); show('topPage'); }
+function goBack(){ show(backTarget); if(backTarget==='topPage'){ setHeader('Web開発 テスト対策',false); refreshWrongCount(); } else { setHeader('問題演習 - 分野選択',true); } }
+function showQuizMenu(){ backTarget='topPage'; setHeader('問題演習 - 分野選択',true); refreshWrongCount(); show('quizMenuPage'); }
+function showWritten(){ backTarget='topPage'; setHeader('記述式問題',true); wIdx=0; renderWritten(); show('writtenPage'); }
+function showGlossary(){ backTarget='topPage'; setHeader('重要単語集',true); document.getElementById('searchBox').value=''; renderGlossary(); show('glossaryPage'); }
+
+/* ================= 間違い記録(localStorage) ================= */
+const WKEY='webtest_wrong_v1';
+function loadWrong(){ try{ return JSON.parse(localStorage.getItem(WKEY))||[]; }catch(e){ return []; } }
+function saveWrong(arr){ try{ localStorage.setItem(WKEY, JSON.stringify(arr)); }catch(e){} }
+function addWrong(qtext){ const a=loadWrong(); if(!a.includes(qtext)){ a.push(qtext); saveWrong(a); } }
+function removeWrong(qtext){ let a=loadWrong(); a=a.filter(x=>x!==qtext); saveWrong(a); }
+function refreshWrongCount(){
+  const n=loadWrong().length;
+  document.getElementById('wrongCount').textContent=n+'問';
+  const c=document.getElementById('c-review'); if(c) c.textContent=n+'問';
+  const tb=document.getElementById('topReviewBtn'); if(tb) tb.disabled=(n===0);
+  const mb=document.getElementById('menuReviewBtn'); if(mb) mb.disabled=(n===0);
+}
+
+/* カテゴリ件数 */
+function setCounts(){
+  document.getElementById('c-all').textContent=questions.length+'問';
+  const map={html:'c-html',css:'c-css',web:'c-web',js:'c-js',dom:'c-dom'};
+  for(const k in map){ document.getElementById(map[k]).textContent=questions.filter(q=>q.cat===k).length+'問'; }
+  refreshWrongCount();
+}
+
+/* シャッフル(Fisher-Yates) */
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ================= クイズ ================= */
+let quizSet=[], idx=0, score=0, answered=false, lastMode='all', isReview=false;
+function startQuiz(cat){
+  isReview=false; lastMode=cat;
+  const pool = cat==='all'?questions:questions.filter(q=>q.cat===cat);
+  quizSet=shuffle(pool); idx=0; score=0;
+  backTarget='quizMenuPage'; setHeader('問題演習',true); show('quizPage'); renderQ();
+}
+function startReview(){
+  const wrongList=loadWrong();
+  const pool=questions.filter(q=>wrongList.includes(q.q));
+  if(pool.length===0){ alert('復習する問題はありません。まず4択問題に挑戦しましょう！'); return; }
+  isReview=true; lastMode='review';
+  quizSet=shuffle(pool); idx=0; score=0;
+  backTarget='topPage'; setHeader('間違えた問題の復習',true); show('quizPage'); renderQ();
+}
+function renderQ(){
+  answered=false;
+  const q=quizSet[idx];
+  document.getElementById('qnum').textContent=(isReview?'復習 Q':'Q')+(idx+1);
+  document.getElementById('qtext').textContent=q.q;
+  document.getElementById('progLabel').textContent=(idx+1)+' / '+quizSet.length;
+  document.getElementById('scoreLabel').textContent='正解 '+score;
+  document.getElementById('barFill').style.width=(idx/quizSet.length*100)+'%';
+  const ex=document.getElementById('explain'); ex.classList.remove('show'); ex.textContent='';
+  document.getElementById('nextBtn').disabled=true;
+  document.getElementById('nextBtn').textContent=(idx===quizSet.length-1)?'結果を見る':'次へ →';
+  const order=shuffle([0,1,2,3]);
+  const od=document.getElementById('opts'); od.innerHTML='';
+  order.forEach(oi=>{
+    const b=document.createElement('button'); b.className='opt'; b.textContent=q.o[oi];
+    b.onclick=()=>choose(b,oi,q); od.appendChild(b);
+  });
+}
+function choose(btn,oi,q){
+  if(answered) return; answered=true;
+  document.querySelectorAll('#opts .opt').forEach(b=>b.classList.add('disabled'));
+  if(oi===q.a){
+    btn.classList.add('correct'); score++;
+    if(isReview) removeWrong(q.q);   // 復習で正解したらリストから外す
+  }else{
+    btn.classList.add('wrong');
+    document.querySelectorAll('#opts .opt').forEach(b=>{ if(b.textContent===q.o[q.a]) b.classList.add('correct'); });
+    addWrong(q.q);                    // 間違えたら記録
+  }
+  const ex=document.getElementById('explain'); ex.innerHTML='<b>解説：</b>'+q.e; ex.classList.add('show');
+  document.getElementById('scoreLabel').textContent='正解 '+score;
+  document.getElementById('nextBtn').disabled=false;
+}
+function nextQ(){ if(idx<quizSet.length-1){ idx++; renderQ(); } else showResult(); }
+function showResult(){
+  setHeader('結果',true); backTarget='topPage';
+  const total=quizSet.length, pct=Math.round(score/total*100);
+  document.getElementById('finalScore').textContent=score+' / '+total;
+  let msg;
+  if(pct===100) msg='満点！完璧です🎉';
+  else if(pct>=80) msg='正答率'+pct+'%。合格ラインです！';
+  else if(pct>=60) msg='正答率'+pct+'%。あと少し、復習しよう。';
+  else msg='正答率'+pct+'%。単語集で基礎を固めよう。';
+  document.getElementById('resultMsg').textContent=msg;
+  const wn=loadWrong().length;
+  document.getElementById('resultNote').textContent= isReview
+    ? '正解した問題は復習リストから外れました。残り '+wn+' 問。'
+    : '間違えた問題は「復習」に記録されました（現在 '+wn+' 問）。';
+  refreshWrongCount();
+  show('resultPage');
+}
+function retry(){ if(lastMode==='review') startReview(); else startQuiz(lastMode); }
+
+/* ================= 記述式 ================= */
+let wIdx=0;
+function renderWritten(){
+  const w=written[wIdx];
+  document.getElementById('wTag').textContent=w.tag;
+  document.getElementById('wQuestion').textContent='Q'+(wIdx+1)+'. '+w.q;
+  document.getElementById('wProg').textContent=(wIdx+1)+' / '+written.length;
+  document.getElementById('wBar').style.width=((wIdx+1)/written.length*100)+'%';
+  document.getElementById('wInput').value='';
+  const m=document.getElementById('wModel'); m.classList.remove('show'); m.innerHTML='<b>模範解答：</b>'+w.model;
+  document.getElementById('wPrev').disabled=(wIdx===0);
+  document.getElementById('wNext').textContent=(wIdx===written.length-1)?'最初へ':'次へ →';
+}
+function toggleModel(){ document.getElementById('wModel').classList.toggle('show'); }
+function wNextQ(){ wIdx=(wIdx+1)%written.length; renderWritten(); }
+function wPrevQ(){ if(wIdx>0){ wIdx--; renderWritten(); } }
+
+/* ================= 単語集 ================= */
+let curFilter='all';
+function setFilter(f){ curFilter=f; document.querySelectorAll('.fbtn').forEach(b=>b.classList.toggle('active',b.dataset.f===f)); renderGlossary(); }
+function priLabel(p){ return p===3?['p3','★最重要']:p===2?['p2','★重要']:['p1','基本']; }
+function renderGlossary(){
+  const kw=document.getElementById('searchBox').value.trim().toLowerCase();
+  const list=document.getElementById('glossaryList'); list.innerHTML='';
+  glossary.forEach(g=>{
+    const matched=g.items.filter(([t,d,p])=>{
+      if(curFilter==='3'&&p<3) return false;
+      if(curFilter==='2'&&p<2) return false;
+      if(kw&&!(t.toLowerCase().includes(kw)||d.toLowerCase().includes(kw))) return false;
+      return true;
+    }).sort((a,b)=>b[2]-a[2]);
+    if(matched.length===0) return;
+    const h=document.createElement('div'); h.className='section-h'; h.textContent=g.sec; list.appendChild(h);
+    matched.forEach(([t,d,p])=>{
+      const [cls,lbl]=priLabel(p);
+      const dl=document.createElement('dl'); dl.className='term';
+      dl.innerHTML='<dt><span class="pri '+cls+'">'+lbl+'</span>'+t+'</dt><dd>'+d+'</dd>';
+      list.appendChild(dl);
+    });
+  });
+  if(!list.children.length){ list.innerHTML='<p style="color:var(--muted);text-align:center;">該当する単語がありません。</p>'; }
+}
+
+/* 初期化 */
+setCounts();
+</script>
+</body>
+</html>
